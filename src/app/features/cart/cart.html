@@ -1,0 +1,447 @@
+
+<div class="min-h-screen bg-gray-50 py-8">
+  <div class="container mx-auto px-4">
+
+    <!-- Header -->
+    <div class="mb-8">
+      <nav class="mb-4 flex items-center gap-2 text-sm text-gray-500">
+        <a routerLink="/" class="transition hover:text-green-600">Home</a>
+        <span>/</span>
+        <span class="font-medium text-gray-900">Shopping Cart</span>
+      </nav>
+
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="flex items-center gap-3 text-2xl font-bold text-gray-900 sm:text-3xl">
+            <span class="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-r from-green-600 to-green-700 text-white shadow-md">
+              <svg class="h-6 w-6" viewBox="0 0 640 512" fill="currentColor">
+                <path d="M24-16C10.7-16 0-5.3 0 8S10.7 32 24 32l45.3 0c3.9 0 7.2 2.8 7.9 6.6l52.1 286.3c6.2 34.2 36 59.1 70.8 59.1L456 384c13.3 0 24-10.7 24-24s-10.7-24-24-24l-255.9 0c-11.6 0-21.5-8.3-23.6-19.7l-5.1-28.3 303.6 0c30.8 0 57.2-21.9 62.9-52.2L568.9 69.9C572.6 50.2 557.5 32 537.4 32l-412.7 0-.4-2c-4.8-26.6-28-46-55.1-46L24-16zM208 512a48 48 0 1 0 0-96 48 48 0 1 0 0 96zm224 0a48 48 0 1 0 0-96 48 48 0 1 0 0 96z"/>
+              </svg>
+            </span>
+            Shopping Cart
+          </h1>
+
+          <p class="mt-2 text-gray-500">
+            You have
+            <span class="font-semibold text-green-600">{{ numOfCartItems() }} items</span>
+            in your cart
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading -->
+    @if (isLoading()) {
+      <div class="rounded-2xl border border-gray-100 bg-white py-24 text-center shadow-sm">
+        <div class="mx-auto mb-4 h-12 w-12 animate-spin rounded-full border-4 border-green-100 border-t-green-600"></div>
+        <p class="font-medium text-gray-500">Loading your cart...</p>
+      </div>
+    }
+
+    <!-- Error -->
+    @else if (errorMessage()) {
+      <div class="rounded-2xl border border-red-100 bg-white p-8 text-center shadow-sm">
+        <div class="mb-3 text-4xl">⚠️</div>
+        <p class="font-medium text-red-600">{{ errorMessage() }}</p>
+
+        <button
+          type="button"
+          (click)="getCart()"
+          class="mt-5 rounded-xl bg-green-600 px-6 py-3 font-semibold text-white transition hover:bg-green-700"
+        >
+          Try Again
+        </button>
+      </div>
+    }
+
+    <!-- Cart Data -->
+    @else if (cart(); as cartData) {
+
+      <!-- Empty Cart -->
+      @if (cartData.products.length === 0) {
+        <div class="rounded-2xl border border-gray-100 bg-white px-5 py-20 text-center shadow-sm">
+          <div class="mx-auto mb-5 flex h-24 w-24 items-center justify-center rounded-full bg-green-50 text-green-600">
+            <svg class="h-12 w-12" viewBox="0 0 640 512" fill="currentColor">
+              <path d="M24-16C10.7-16 0-5.3 0 8S10.7 32 24 32l45.3 0c3.9 0 7.2 2.8 7.9 6.6l52.1 286.3c6.2 34.2 36 59.1 70.8 59.1L456 384c13.3 0 24-10.7 24-24s-10.7-24-24-24l-255.9 0c-11.6 0-21.5-8.3-23.6-19.7l-5.1-28.3 303.6 0c30.8 0 57.2-21.9 62.9-52.2L568.9 69.9C572.6 50.2 557.5 32 537.4 32l-412.7 0-.4-2c-4.8-26.6-28-46-55.1-46L24-16z"/>
+            </svg>
+          </div>
+
+          <h2 class="mb-3 text-2xl font-bold text-gray-900">Your Cart Is Empty</h2>
+          <p class="mb-7 text-gray-500">Looks like you haven't added anything to your cart yet.</p>
+
+          <a
+            routerLink="/products"
+            class="inline-flex items-center gap-2 rounded-xl bg-green-600 px-7 py-3.5 font-semibold text-white shadow-lg shadow-green-600/20 transition duration-300 hover:-translate-y-1 hover:bg-green-700 hover:shadow-xl"
+          >
+            Start Shopping
+            <span>→</span>
+          </a>
+        </div>
+      }
+
+      @else {
+        <div class="grid grid-cols-1 gap-8 lg:grid-cols-3">
+
+          <!-- Products List -->
+          <div class="lg:col-span-2">
+
+            <div class="space-y-4">
+
+              @for (item of cartData.products; track item._id) {
+                <div class="relative rounded-2xl border border-gray-100 bg-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md">
+
+                  <div class="p-4 sm:p-5">
+                    <div class="flex gap-4 sm:gap-6">
+
+                      <!-- Product Image -->
+                      <a
+                        [routerLink]="['/products', item.product._id]"
+                        class="group relative h-28 w-28 shrink-0 overflow-hidden rounded-xl border border-gray-100 bg-gradient-to-br from-gray-50 via-white to-gray-100 p-3 sm:h-32 sm:w-32"
+                      >
+                        <img
+                          [src]="item.product.imageCover"
+                          [alt]="item.product.title"
+                          class="h-full w-full object-contain transition-transform duration-500 group-hover:scale-110"
+                        />
+
+                        <span class="absolute bottom-1 right-1 flex items-center gap-1 rounded-full bg-green-500 px-2 py-1 text-[10px] font-semibold text-white shadow-sm">
+                          <svg class="h-2 w-2" viewBox="0 0 448 512" fill="currentColor">
+                            <path d="M434.8 70.1c14.3 10.4 17.5 30.4 7.1 44.7l-256 352c-5.5 7.6-14 12.3-23.4 13.1s-18.5-2.7-25.1-9.3l-128-128c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l101.5 101.5 234-321.7c10.4-14.3 30.4-17.5 44.7-7.1z"/>
+                          </svg>
+                          In Cart
+                        </span>
+                      </a>
+
+                      <!-- Product Info -->
+                      <div class="flex min-w-0 flex-1 flex-col">
+
+                        <div class="mb-3">
+                          <a
+                            [routerLink]="['/products', item.product._id]"
+                            class="group/title"
+                          >
+                            <h2 class="text-base font-semibold leading-relaxed text-gray-900 transition-colors group-hover/title:text-green-600 sm:text-lg">
+                              {{ item.product.title }}
+                            </h2>
+                          </a>
+
+                          <div class="mt-2 flex flex-wrap items-center gap-2">
+                            <span class="rounded-full bg-gradient-to-r from-green-50 to-emerald-50 px-2.5 py-1 text-xs font-medium text-green-700">
+                              Product
+                            </span>
+
+                            <span class="text-xs text-gray-400">•</span>
+
+                            <span class="text-xs text-gray-500">
+                              SKU: {{ item.product._id.slice(-6).toUpperCase() }}
+                            </span>
+                          </div>
+                        </div>
+
+                        <!-- Unit Price -->
+                        <div class="mb-4">
+                          <div class="flex items-baseline gap-2">
+                            <span class="text-lg font-bold text-green-600">
+                              {{ item.price | number }} EGP
+                            </span>
+                            <span class="text-xs text-gray-400">per unit</span>
+                          </div>
+                        </div>
+
+                        <!-- Quantity & Total -->
+                        <div class="mt-auto flex flex-wrap items-center justify-between gap-4">
+
+                          <!-- Quantity Controls -->
+                          <div class="flex items-center rounded-xl border border-gray-200 bg-gray-50 p-1">
+
+                            <button
+                              type="button"
+                              (click)="updateQuantity(item, item.count - 1)"
+                              [disabled]="item.count <= 1 || updatingProductId() !== ''"
+                              aria-label="Decrease quantity"
+                              class="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-gray-600 shadow-sm transition-all hover:bg-gray-100 hover:text-green-600 disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
+                            >
+                              <svg class="h-3 w-3" viewBox="0 0 448 512" fill="currentColor">
+                                <path d="M0 256c0-17.7 14.3-32 32-32l384 0c17.7 0 32 14.3 32 32s-14.3 32-32 32L32 288c-17.7 0-32-14.3-32-32z"/>
+                              </svg>
+                            </button>
+
+                            <span class="w-12 text-center font-bold text-gray-900">
+                              {{ item.count }}
+                            </span>
+
+                            <button
+                              type="button"
+                              (click)="updateQuantity(item, item.count + 1)"
+                              [disabled]="updatingProductId() !== ''"
+                              aria-label="Increase quantity"
+                              class="flex h-8 w-8 items-center justify-center rounded-lg bg-green-600 text-white shadow-sm shadow-green-600/30 transition-all hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-40"
+                            >
+                              <svg class="h-3 w-3" viewBox="0 0 448 512" fill="currentColor">
+                                <path d="M256 64c0-17.7-14.3-32-32-32s-32 14.3-32 32l0 160-160 0c-17.7 0-32 14.3-32 32s14.3 32 32 32l160 0 0 160c0 17.7 14.3 32 32 32s32-14.3 32-32l0-160 160 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l-160 0 0-160z"/>
+                              </svg>
+                            </button>
+
+                          </div>
+
+                          <!-- Item Total & Remove -->
+                          <div class="flex items-center gap-4">
+
+                            <div class="text-right">
+                              <p class="mb-0.5 text-xs text-gray-400">Total</p>
+                              <p class="text-xl font-bold text-gray-900">
+                                {{ (item.price * item.count) | number }}
+                                <span class="text-sm font-medium text-gray-400">EGP</span>
+                              </p>
+                            </div>
+
+                            <button
+                              type="button"
+                              (click)="removeProduct(item.product._id)"
+                              [disabled]="updatingProductId() !== ''"
+                              title="Remove item"
+                              aria-label="Remove from cart"
+                              class="flex h-10 w-10 items-center justify-center rounded-xl border border-red-200 bg-red-50 text-red-500 transition-all duration-200 hover:border-red-500 hover:bg-red-500 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+                            >
+                              <svg class="h-4 w-4" viewBox="0 0 448 512" fill="currentColor">
+                                <path d="M136.7 5.9L128 32 32 32C14.3 32 0 46.3 0 64S14.3 96 32 96l384 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l-96 0-8.7-26.1C306.9-7.2 294.7-16 280.9-16L167.1-16c-13.8 0-26 8.8-30.4 21.9zM416 144L32 144 53.1 467.1C54.7 492.4 75.7 512 101 512L347 512c25.3 0 46.3-19.6 47.9-44.9L416 144z"/>
+                              </svg>
+                            </button>
+
+                          </div>
+                        </div>
+
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Updating Overlay -->
+                  @if (updatingProductId() === item.product._id) {
+                    <div class="absolute inset-0 flex items-center justify-center rounded-2xl bg-white/70 backdrop-blur-[2px]">
+                      <div class="h-8 w-8 animate-spin rounded-full border-4 border-green-100 border-t-green-600"></div>
+                    </div>
+                  }
+
+                </div>
+              }
+
+            </div>
+
+            <!-- Continue Shopping -->
+            <div class="mt-6 flex items-center justify-between border-t border-gray-200 pt-6">
+              <a
+                routerLink="/products"
+                class="flex items-center gap-2 text-sm font-medium text-green-600 transition hover:text-green-700"
+              >
+                <span>←</span>
+                Continue Shopping
+              </a>
+            </div>
+
+          </div>
+
+          <!-- Order Summary -->
+          <div class="lg:col-span-1">
+
+            <div class="sticky top-24 overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+
+              <!-- Summary Header -->
+              <div class="bg-gradient-to-r from-green-600 to-green-700 px-6 py-5">
+                <h2 class="flex items-center gap-2 text-lg font-bold text-white">
+                  <svg class="h-5 w-5" viewBox="0 0 448 512" fill="currentColor">
+                    <path d="M160 80c0-35.3 28.7-64 64-64s64 28.7 64 64l0 48-128 0 0-48zm-48 48l-64 0c-26.5 0-48 21.5-48 48L0 384c0 53 43 96 96 96l256 0c53 0 96-43 96-96l0-208c0-26.5-21.5-48-48-48l-64 0 0-48c0-61.9-50.1-112-112-112S112 18.1 112 80l0 48zm24 48a24 24 0 1 1 0 48 24 24 0 0 1 0-48zm152 24a24 24 0 1 1 48 0 24 24 0 0 1-48 0z"/>
+                  </svg>
+                  Order Summary
+                </h2>
+
+                <p class="mt-1 text-sm text-green-100">
+                  {{ numOfCartItems() }} items in your cart
+                </p>
+              </div>
+
+              <div class="space-y-5 p-6">
+
+                <!-- Shipping Info -->
+                <div class="flex items-center gap-3 rounded-xl bg-gradient-to-r from-green-50 to-emerald-50 p-4">
+                  <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-green-100 text-green-600">
+                    <svg class="h-5 w-5" viewBox="0 0 576 512" fill="currentColor">
+                      <path d="M0 96C0 60.7 28.7 32 64 32l288 0c35.3 0 64 28.7 64 64l0 32 50.7 0c17 0 33.3 6.7 45.3 18.7L557.3 192c12 12 18.7 28.3 18.7 45.3L576 384c0 35.3-28.7 64-64 64l-3.3 0c-10.4 36.9-44.4 64-84.7 64s-74.2-27.1-84.7-64l-102.6 0c-10.4 36.9-44.4 64-84.7 64s-74.2-27.1-84.7-64L64 448c-35.3 0-64-28.7-64-64L0 96z"/>
+                    </svg>
+                  </div>
+
+                  <div>
+                    <p class="font-semibold text-green-700">Ready for Delivery!</p>
+                    <p class="text-sm text-green-600">Shipping details at checkout</p>
+                  </div>
+                </div>
+
+                <!-- Price Details -->
+                <div class="space-y-3">
+
+                  <div class="flex justify-between text-gray-600">
+                    <span>Subtotal</span>
+                    <span class="font-medium text-gray-900">
+                      {{ cartData.totalCartPrice | number }} EGP
+                    </span>
+                  </div>
+
+                  <div class="flex justify-between text-gray-600">
+                    <span>Shipping</span>
+                    <span class="font-medium text-gray-500">Calculated at checkout</span>
+                  </div>
+
+                  <div class="mt-3 border-t border-dashed border-gray-200 pt-3">
+                    <div class="flex items-baseline justify-between">
+                      <span class="font-semibold text-gray-900">Total</span>
+
+                      <div class="text-right">
+                        <span class="text-2xl font-bold text-gray-900">
+                          {{ cartData.totalCartPrice | number }}
+                        </span>
+                        <span class="ml-1 text-sm text-gray-500">EGP</span>
+                      </div>
+                    </div>
+                  </div>
+
+                </div>
+
+                <!-- Checkout -->
+                <a
+                  routerLink="/checkout"
+                  class="flex w-full items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-green-600 to-green-700 px-6 py-4 font-semibold text-white shadow-lg shadow-green-600/20 transition-all duration-300 hover:-translate-y-1 hover:from-green-700 hover:to-green-800 hover:shadow-xl active:scale-[0.98]"
+                >
+                  <svg class="h-4 w-4" viewBox="0 0 384 512" fill="currentColor">
+                    <path d="M128 96l0 64 128 0 0-64c0-35.3-28.7-64-64-64s-64 28.7-64 64zM64 160l0-64C64 25.3 121.3-32 192-32S320 25.3 320 96l0 64c35.3 0 64 28.7 64 64l0 224c0 35.3-28.7 64-64 64L64 512c-35.3 0-64-28.7-64-64L0 224c0-35.3 28.7-64 64-64z"/>
+                  </svg>
+
+                  <span>Secure Checkout</span>
+
+                  <svg class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" viewBox="0 0 448 512" fill="currentColor">
+                    <path d="M438.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-160-160c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L337.4 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l305.4 0-104 105.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l160-160z"/>
+                  </svg>
+                </a>
+
+                <!-- Trust Information -->
+                <div class="flex items-center justify-center gap-4 py-2">
+
+                  <div class="flex items-center gap-1.5 text-xs text-gray-500">
+                    <svg class="h-4 w-4 text-green-500" viewBox="0 0 512 512" fill="currentColor">
+                      <path d="M256 0c4.6 0 9.2 1 13.4 2.9L457.8 82.8c22 9.3 38.4 31 38.3 57.2-.5 99.2-41.3 280.7-213.6 363.2-16.7 8-36.1 8-52.8 0-172.4-82.5-213.1-264-213.6-363.2-.1-26.2 16.3-47.9 38.3-57.2L242.7 2.9C246.9 1 251.4 0 256 0z"/>
+                    </svg>
+                    <span>Secure Payment</span>
+                  </div>
+
+                  <div class="h-4 w-px bg-gray-200"></div>
+
+                  <div class="flex items-center gap-1.5 text-xs text-gray-500">
+                    <svg class="h-4 w-4 text-green-500" viewBox="0 0 576 512" fill="currentColor">
+                      <path d="M0 96C0 60.7 28.7 32 64 32l288 0c35.3 0 64 28.7 64 64l0 32 50.7 0c17 0 33.3 6.7 45.3 18.7L557.3 192c12 12 18.7 28.3 18.7 45.3L576 384c0 35.3-28.7 64-64 64l-3.3 0c-10.4 36.9-44.4 64-84.7 64s-74.2-27.1-84.7-64l-102.6 0c-10.4 36.9-44.4 64-84.7 64s-74.2-27.1-84.7-64L64 448c-35.3 0-64-28.7-64-64L0 96z"/>
+                    </svg>
+                    <span>Fast Delivery</span>
+                  </div>
+
+                </div>
+
+                <a
+                  routerLink="/products"
+                  class="block py-2 text-center text-sm font-medium text-green-600 transition hover:text-green-700"
+                >
+                  ← Continue Shopping
+                </a>
+
+              </div>
+            </div>
+
+          </div>
+        </div>
+      }
+
+    }
+
+    @else {
+      <div class="rounded-2xl bg-white py-20 text-center text-gray-500 shadow-sm">
+        Your cart is empty.
+      </div>
+    }
+
+  </div>
+</div>
+
+
+<!-- Shop Benefits Section -->
+<section class="border-y border-[#dcfce7] bg-[#f0fdf4]">
+  <div class="container mx-auto px-4 py-6">
+
+    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+
+      <!-- Free Shipping -->
+      <div
+        appScrollReveal="up"
+        [revealDelay]="0"
+        class="flex items-center gap-3"
+      >
+        <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#dcfce7]">
+          <svg class="h-5 w-5 text-[#16a34a]" viewBox="0 0 576 512" fill="currentColor">
+            <path d="M0 96C0 60.7 28.7 32 64 32l288 0c35.3 0 64 28.7 64 64l0 32 50.7 0c17 0 33.3 6.7 45.3 18.7L557.3 192c12 12 18.7 28.3 18.7 45.3L576 384c0 35.3-28.7 64-64 64l-3.3 0c-10.4 36.9-44.4 64-84.7 64s-74.2-27.1-84.7-64l-102.6 0c-10.4 36.9-44.4 64-84.7 64s-74.2-27.1-84.7-64L64 448c-35.3 0-64-28.7-64-64L0 96zM512 288l0-50.7-45.3-45.3-50.7 0 0 96 96 0zM192 424a40 40 0 1 0 -80 0 40 40 0 1 0 80 0zm232 40a40 40 0 1 0 0-80 40 40 0 0 0 0 80z"/>
+          </svg>
+        </div>
+        <div>
+          <h4 class="text-sm font-semibold text-[#111827]">Free Shipping</h4>
+          <p class="text-xs text-[#6b7280]">On orders over 500 EGP</p>
+        </div>
+      </div>
+
+      <!-- Easy Returns -->
+      <div
+        appScrollReveal="up"
+        [revealDelay]="100"
+        class="flex items-center gap-3"
+      >
+        <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#dcfce7]">
+          <svg class="h-5 w-5 text-[#16a34a]" viewBox="0 0 512 512" fill="currentColor">
+            <path d="M256 64c-56.8 0-107.9 24.7-143.1 64l47.1 0c17.7 0 32 14.3 32 32s-14.3 32-32 32L32 192c-17.7 0-32-14.3-32-32L0 32C0 14.3 14.3 0 32 0S64 14.3 64 32l0 54.7C110.9 33.6 179.5 0 256 0 397.4 0 512 114.6 512 256S397.4 512 256 512c-87 0-163.9-43.4-210.1-109.7-10.1-14.5-6.6-34.4 7.9-44.6s34.4-6.6 44.6 7.9c34.8 49.8 92.4 82.3 157.6 82.3 106 0 192-86 192-192S362 64 256 64z"/>
+          </svg>
+        </div>
+        <div>
+          <h4 class="text-sm font-semibold text-[#111827]">Easy Returns</h4>
+          <p class="text-xs text-[#6b7280]">14-day return policy</p>
+        </div>
+      </div>
+
+      <!-- Secure Payment -->
+      <div
+        appScrollReveal="up"
+        [revealDelay]="200"
+        class="flex items-center gap-3"
+      >
+        <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#dcfce7]">
+          <svg class="h-5 w-5 text-[#16a34a]" viewBox="0 0 512 512" fill="currentColor">
+            <path d="M256 0c4.6 0 9.2 1 13.4 2.9L457.8 82.8c22 9.3 38.4 31 38.3 57.2-.5 99.2-41.3 280.7-213.6 363.2-16.7 8-36.1 8-52.8 0-172.4-82.5-213.1-264-213.6-363.2-.1-26.2 16.3-47.9 38.3-57.2L242.7 2.9C246.9 1 251.4 0 256 0zm0 66.8l0 378.1c138-66.8 175.1-214.8 176-303.4l-176-74.6 0 0z"/>
+          </svg>
+        </div>
+        <div>
+          <h4 class="text-sm font-semibold text-[#111827]">Secure Payment</h4>
+          <p class="text-xs text-[#6b7280]">100% secure checkout</p>
+        </div>
+      </div>
+
+      <!-- 24/7 Support -->
+      <div
+        appScrollReveal="up"
+        [revealDelay]="300"
+        class="flex items-center gap-3"
+      >
+        <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#dcfce7]">
+          <svg class="h-5 w-5 text-[#16a34a]" viewBox="0 0 448 512" fill="currentColor">
+            <path d="M224 64c-79 0-144.7 57.3-157.7 132.7 9.3-3 19.3-4.7 29.7-4.7l16 0c26.5 0 48 21.5 48 48l0 96c0 26.5-21.5 48-48 48l-16 0c-53 0-96-43-96-96l0-64C0 100.3 100.3 0 224 0S448 100.3 448 224l0 168.1c0 66.3-53.8 120-120.1 120l-87.9-.1-32 0c-26.5 0-48-21.5-48-48s21.5-48 48-48l32 0c26.5 0 48 21.5 48 48l0 0 40 0c39.8 0 72-32.2 72-72l0-20.9c-14.1 8.2-30.5 12.8-48 12.8l-16 0c-26.5 0-48-21.5-48-48l0-96c0-26.5 21.5-48 48-48l16 0c10.4 0 20.3 1.6 29.7 4.7-13-75.3-78.6-132.7-157.7-132.7z"/>
+          </svg>
+        </div>
+        <div>
+          <h4 class="text-sm font-semibold text-[#111827]">24/7 Support</h4>
+          <p class="text-xs text-[#6b7280]">Contact us anytime</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>

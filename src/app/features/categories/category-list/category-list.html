@@ -1,0 +1,122 @@
+<!-- Categories Hero Section -->
+<section class="h-[280px] bg-[linear-gradient(110deg,#22c55e_0%,#24c985_55%,#2bdca4_100%)] text-white">
+  <div class="relative mx-auto h-full max-w-[1536px] px-6 sm:px-10 lg:px-[86px]">
+
+    <!-- Breadcrumb -->
+    <nav
+      aria-label="Breadcrumb"
+      class="absolute left-6 top-[72px] flex items-center gap-2 text-sm font-medium sm:left-10 lg:left-[86px]"
+    >
+      <a
+        routerLink="/home"
+        class="text-white/95 transition-colors hover:text-white"
+      >
+        Home
+      </a>
+
+      <span class="text-white/70">/</span>
+
+      <span class="text-white">
+        Categories
+      </span>
+    </nav>
+
+    <!-- Hero Content -->
+    <div class="absolute bottom-[70px] left-6 flex items-center gap-5 sm:left-10 lg:left-[86px]">
+
+      <!-- Icon -->
+      <div class="flex h-[76px] w-[76px] shrink-0 items-center justify-center rounded-[16px] bg-white/15 shadow-[0_12px_24px_rgba(0,0,0,0.12)] ring-1 ring-white/20">
+        <svg
+          class="h-10 w-10"
+          viewBox="0 0 512 512"
+          fill="currentColor"
+          aria-hidden="true"
+        >
+          <path d="M232.5 5.2c14.9-6.9 32.1-6.9 47 0l218.6 101c8.5 3.9 13.9 12.4 13.9 21.8s-5.4 17.9-13.9 21.8l-218.6 101c-14.9 6.9-32.1 6.9-47 0L13.9 149.8C5.4 145.8 0 137.3 0 128s5.4-17.9 13.9-21.8L232.5 5.2zM48.1 218.4l164.3 75.9c27.7 12.8 59.6 12.8 87.3 0l164.3-75.9 34.1 15.8c8.5 3.9 13.9 12.4 13.9 21.8s-5.4 17.9-13.9 21.8l-218.6 101c-14.9 6.9-32.1 6.9-47 0L13.9 277.8C5.4 273.8 0 265.3 0 256s5.4-17.9 13.9-21.8l34.1-15.8zM13.9 362.2l34.1-15.8 164.3 75.9c27.7 12.8 59.6 12.8 87.3 0l164.3-75.9 34.1 15.8c8.5 3.9 13.9 12.4 13.9 21.8s-5.4 17.9-13.9 21.8l-218.6 101c-14.9 6.9-32.1 6.9-47 0L13.9 405.8C5.4 401.8 0 393.3 0 384s5.4-17.9 13.9-21.8z"/>
+        </svg>
+      </div>
+
+      <!-- Title -->
+      <div>
+        <h1 class="text-[38px] font-bold leading-[1.1] tracking-tight">
+          All Categories
+        </h1>
+
+        <p class="mt-2 text-[17px] font-medium text-white/95">
+          Browse our wide range of product categories
+        </p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+
+<!-- Categories Grid -->
+<section class="container mx-auto px-4 py-10">
+
+  @if (isLoading()) {
+    <div class="py-20 text-center">
+      <p class="text-lg text-gray-500">Loading categories...</p>
+    </div>
+  }
+
+  @else if (errorMessage()) {
+    <div class="rounded-lg bg-red-50 p-5 text-center text-red-600">
+      {{ errorMessage() }}
+    </div>
+  }
+
+  @else {
+    <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6 md:grid-cols-4 lg:grid-cols-5">
+
+      @for (category of categories(); track category._id) {
+        <a
+          [routerLink]="['/categories', category._id]"
+          class="group rounded-2xl border border-gray-100 bg-white p-4 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary-200 hover:shadow-xl sm:p-6"
+        >
+
+          <!-- Category Image -->
+          <div class="mb-4 aspect-square overflow-hidden rounded-xl bg-gray-50">
+            <img
+              [src]="category.image"
+              [alt]="category.name"
+              class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+            />
+          </div>
+
+          <!-- Category Name -->
+          <h3 class="text-center font-bold text-gray-900 transition-colors group-hover:text-primary-600">
+            {{ category.name }}
+          </h3>
+
+          <!-- View Subcategories -->
+          <div class="mt-2 flex justify-center opacity-0 transition-opacity group-hover:opacity-100">
+            <span class="flex items-center gap-1 text-xs text-primary-600">
+              View Subcategories
+
+              <svg
+                class="h-[10px] w-[10px]"
+                viewBox="0 0 512 512"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path d="M502.6 278.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160-160c-12.5-12.5-32.8-12.5-45.3 0s-9.5 32.8 0 45.3L402.7 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l370.7 0-105.4 105.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l160-160z"/>
+              </svg>
+            </span>
+          </div>
+
+        </a>
+      }
+
+      @empty {
+        <p class="col-span-full py-10 text-center text-gray-500">
+          No categories found.
+        </p>
+      }
+
+    </div>
+  }
+
+</section>

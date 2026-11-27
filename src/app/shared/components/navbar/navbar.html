@@ -1,0 +1,701 @@
+<header class="sticky top-0 z-40 bg-white shadow-sm">
+  <!-- Top Info Bar -->
+  <div class="hidden lg:block bg-white border-b border-gray-100 text-xs">
+    <div class="container mx-auto px-4 flex items-center justify-between h-10">
+      <div class="flex items-center gap-6 text-gray-500">
+        <span class="flex items-center gap-1">
+          <svg
+            class="w-4 h-4 text-green-600"
+            fill="currentColor"
+            viewBox="0 0 512 512"
+            aria-hidden="true"
+          >
+            <path
+              d="M501.1 396.6l-23.2-104c-2.2-9.8-11.1-16.6-21.1-16.6H416V144c0-26.5-21.5-48-48-48H144c-26.5 0-48 21.5-48 48v132H55.2c-10 0-18.9 6.8-21.1 16.6l-23.2 104c-2.7 12.1 6.3 23.4 18.7 23.4h452.8c12.4 0 21.4-11.3 18.7-23.4zM144 144h224v132H144V144zm-80.8 252l19.2-86h346.4l19.2 86H63.2z"
+            />
+          </svg>
+          Free Shipping on Orders 500 EGP
+        </span>
+
+        <span class="flex items-center gap-1">
+          <svg
+            class="w-4 h-4 text-green-600"
+            fill="currentColor"
+            viewBox="0 0 512 512"
+            aria-hidden="true"
+          >
+            <path
+              d="M256 0C114.6 0 0 114.6 0 256s114.6 256 256 256 256-114.6 256-256S397.4 0 256 0zm0 472c-119.1 0-216-96.9-216-216S136.9 40 256 40s216 96.9 216 216-96.9 216-216 216zm0-392c-97.2 0-176 78.8-176 176s78.8 176 176 176 176-78.8 176-176-78.8-176-176-176zm0 320c-79.5 0-144-64.5-144-144s64.5-144 144-144 144 64.5 144 144-64.5 144-144 144z"
+            />
+          </svg>
+          New Arrivals Daily
+        </span>
+      </div>
+
+      <div class="flex items-center gap-6 text-gray-500">
+        <span class="flex items-center gap-1">
+          <svg
+            class="w-4 h-4 text-green-600"
+            fill="currentColor"
+            viewBox="0 0 512 512"
+            aria-hidden="true"
+          >
+            <path
+              d="M511.1 387.1l-23.2-104c-2.2-9.8-11.1-16.6-21.1-16.6H416V144c0-26.5-21.5-48-48-48H144c-26.5 0-48 21.5-48 48v132H55.2c-10 0-18.9 6.8-21.1 16.6l-23.2 104c-2.7 12.1 6.3 23.4 18.7 23.4h452.8c12.4 0 21.4-11.3 18.7-23.4zM144 144h224v132H144V144zm-80.8 252l19.2-86h346.4l19.2 86H63.2z"
+            />
+          </svg>
+          +1 (800) 123-4567
+        </span>
+
+        <span class="flex items-center gap-1">
+          <svg
+            class="w-4 h-4 text-green-600"
+            fill="currentColor"
+            viewBox="0 0 512 512"
+            aria-hidden="true"
+          >
+            <path
+              d="M502.3 190.8l-192-160c-10.6-8.8-25.9-8.8-36.5 0l-192 160C4.2 195.7 0 203.6 0 212v232c0 22.1 17.9 40 40 40h432c22.1 0 40-17.9 40-40V212c0-8.4-4.2-16.3-11.7-21.2zM256 48l192 160H64L256 48zm208 396c0 13.2-10.8 24-24 24H72c-13.2 0-24-10.8-24-24V227.5l208 173.3 208-173.3V444z"
+            />
+          </svg>
+          support@freshcart.com
+        </span>
+
+        @if (!isLoggedIn()) {
+          <div class="flex items-center gap-3 border-l border-gray-200 pl-4">
+            <a routerLink="/login" class="hover:text-green-600 transition-colors"> Sign In </a>
+            <a routerLink="/register" class="hover:text-green-600 transition-colors"> Sign Up </a>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Navbar -->
+  <div class="bg-white">
+    <div class="container mx-auto px-4">
+      <div class="flex items-center justify-between h-16 lg:h-[72px] gap-4 lg:gap-8">
+        <!-- Logo -->
+        <div (click)="closeMenu()" class="shrink-0 cursor-pointer">
+          <a routerLink="/home" class="bg-white rounded-lg px-4 py-2 inline-block">
+            <img
+              alt="FreshCart Logo"
+              loading="lazy"
+              width="160"
+              height="31"
+              class="h-8 w-auto"
+              src="https://ecommerce-route-ashen.vercel.app/_next/static/media/freshcart-logo.49f1b44d.svg"
+            />
+          </a>
+        </div>
+
+        <!-- Desktop Search -->
+        <form class="hidden lg:flex flex-1 max-w-2xl" (ngSubmit)="onSearch($event)">
+          <div class="relative w-full">
+            <input
+              type="text"
+              [formControl]="searchControl"
+              (keydown.enter)="onSearch($event)"
+              placeholder="Search for products, brands and more..."
+              class="w-full px-5 py-3 pr-20 rounded-full border border-gray-200 bg-gray-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-green-500/20 focus:border-green-500 transition-all text-sm"
+            />
+
+            @if (searchControl.value) {
+              <button
+                type="button"
+                (click)="clearSearch()"
+                aria-label="Clear search"
+                class="absolute right-11 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 text-xs px-1.5"
+              >
+                ✕
+              </button>
+            }
+
+            <button
+              type="submit"
+              (click)="onSearch($event)"
+              class="absolute right-1.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-green-600 text-white flex items-center justify-center hover:bg-green-700 transition-colors cursor-pointer"
+              aria-label="Search"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 512 512" fill="currentColor" aria-hidden="true">
+                <path
+                  d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376C296.3 401.1 253.9 416 208 416 93.1 416 0 322.9 0 208S93.1 0 208 0 416 93.1 416 208zM208 352a144 144 0 1 0 0-288 144 144 0 0 0 0 288z"
+                />
+              </svg>
+            </button>
+          </div>
+        </form>
+
+        <!-- Desktop Navigation -->
+        <nav class="hidden xl:flex items-center gap-6">
+          <a
+            routerLink="/home"
+            routerLinkActive="text-green-600"
+            [routerLinkActiveOptions]="{ exact: true }"
+            class="text-gray-700 hover:text-green-600 font-medium transition-colors"
+          >
+            Home
+          </a>
+
+          <a
+            routerLink="/products"
+            routerLinkActive="text-green-600"
+            class="text-gray-700 hover:text-green-600 font-medium transition-colors"
+          >
+            Shop
+          </a>
+
+          <!-- Categories Dropdown -->
+          <div class="relative group">
+            <button
+              type="button"
+              class="flex items-center gap-1.5 text-gray-700 hover:text-green-600 font-medium transition-colors py-2"
+            >
+              Categories
+              <svg
+                class="w-2.5 h-2.5 transition-transform group-hover:rotate-180"
+                viewBox="0 0 448 512"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path
+                  d="M201.4 406.6c12.5 12.5 32.8 12.5 45.3 0l192-192c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L224 338.7 54.6 169.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l192 192z"
+                />
+              </svg>
+            </button>
+
+            <div
+              class="absolute top-full left-0 pt-1 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200"
+            >
+              <div class="bg-white border border-gray-100 rounded-xl shadow-xl py-2 min-w-[200px]">
+                <a
+                  routerLink="/categories"
+                  class="block px-4 py-2.5 text-gray-600 hover:text-green-600 hover:bg-green-50 transition-colors"
+                >
+                  All Categories
+                </a>
+
+                @for (category of categories(); track category._id) {
+                  <a
+                    [routerLink]="['/products']"
+                    [queryParams]="{ category: category._id }"
+                    class="block px-4 py-2.5 text-gray-600 hover:text-green-600 hover:bg-green-50 transition-colors"
+                  >
+                    {{ category.name }}
+                  </a>
+                }
+              </div>
+            </div>
+          </div>
+
+          <a
+            routerLink="/brands"
+            routerLinkActive="text-green-600"
+            class="text-gray-700 hover:text-green-600 font-medium transition-colors"
+          >
+            Brands
+          </a>
+        </nav>
+
+        <!-- Actions -->
+        <div class="flex items-center gap-1 lg:gap-2">
+          <!-- Support -->
+          <a
+            routerLink="/contact"
+            class="hidden lg:flex items-center gap-2 pr-3 mr-2 border-r border-gray-200 hover:opacity-80 transition-opacity"
+          >
+            <div class="w-10 h-10 rounded-full bg-green-50 flex items-center justify-center">
+              <svg
+                class="w-5 h-5 text-green-600"
+                viewBox="0 0 448 512"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path
+                  d="M224 64c-79 0-144.7 57.3-157.7 132.7 9.3-3 19.3-4.7 29.7-4.7l16 0c26.5 0 48 21.5 48 48l0 96c0 26.5-21.5 48-48 48l-16 0c-53 0-96-43-96-96l0-64C0 100.3 100.3 0 224 0S448 100.3 448 224l0 168.1c0 66.3-53.8 120-120.1 120l-87.9-.1-32 0c-26.5 0-48-21.5-48-48s21.5-48 48-48l32 0c26.5 0 48 21.5 48 48l0 0 40 0c39.8 0 72-32.2 72-72l0-20.9c-14.1 8.2-30.5 12.8-48 12.8l-16 0c-26.5 0-48-21.5-48-48l0-96c0-26.5 21.5-48 48-48l16 0c10.4 0 20.3 1.6 29.7 4.7-13-75.3-78.6-132.7-157.7-132.7z"
+                />
+              </svg>
+            </div>
+            <div class="text-xs">
+              <div class="text-gray-400">Support</div>
+              <div class="font-semibold text-gray-700">24/7 Help</div>
+            </div>
+          </a>
+
+          <!-- Wishlist and Cart: Logged In Only -->
+          @if (isLoggedIn()) {
+            <a
+              routerLink="/wishlist"
+              title="Wishlist"
+              class="relative p-2.5 rounded-full hover:bg-gray-100 transition-colors group"
+            >
+              <svg
+                class="w-5 h-5 text-gray-500 group-hover:text-green-600 transition-colors"
+                viewBox="0 0 512 512"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path
+                  d="M378.9 80c-27.3 0-53 13.1-69 35.2l-34.4 47.6c-4.5 6.2-11.7 9.9-19.4 9.9s-14.9-3.7-19.4-9.9l-34.4-47.6c-16-22.1-41.7-35.2-69-35.2-47 0-85.1 38.1-85.1 85.1 0 49.9 32 98.4 68.1 142.3 41.1 50 91.4 94 125.9 120.3 3.2 2.4 7.9 4.2 14 4.2s10.8-1.8 14-4.2c34.5-26.3 84.8-70.4 125.9-120.3 36.2-43.9 68.1-92.4 68.1-142.3 0-47-38.1-85.1-85.1-85.1z"
+                />
+              </svg>
+
+              @if (wishlistService.wishlistCount() > 0) {
+                <span
+                  class="absolute top-0 right-0 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center border-2 border-white"
+                >
+                  {{
+                    wishlistService.wishlistCount() > 99 ? '99+' : wishlistService.wishlistCount()
+                  }}
+                </span>
+              }
+            </a>
+
+            <a
+              routerLink="/cart"
+              title="Cart"
+              class="relative p-2.5 rounded-full hover:bg-gray-100 transition-colors group"
+            >
+              <svg
+                class="w-5 h-5 text-gray-500 group-hover:text-green-600 transition-colors"
+                viewBox="0 0 640 512"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path
+                  d="M24-16C10.7-16 0-5.3 0 8S10.7 32 24 32l45.3 0c3.9 0 7.2 2.8 7.9 6.6l52.1 286.3c6.2 34.2 36 59.1 70.8 59.1L456 384c13.3 0 24-10.7 24-24s-10.7-24-24-24l-255.9 0c-11.6 0-21.5-8.3-23.6-19.7l-5.1-28.3 303.6 0c30.8 0 57.2-21.9 62.9-52.2L568.9 69.9C572.6 50.2 557.5 32 537.4 32l-412.7 0-.4-2c-4.8-26.6-28-46-55.1-46L24-16zM208 512a48 48 0 1 0 0-96 48 48 0 0 0 0 96zm224 0a48 48 0 1 0 0-96 48 48 0 0 0 0 96z"
+                />
+              </svg>
+
+              @if (cartService.cartCount() > 0) {
+                <span
+                  class="absolute top-0 right-0 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center border-2 border-white"
+                >
+                  {{ cartService.cartCount() > 99 ? '99+' : cartService.cartCount() }}
+                </span>
+              }
+            </a>
+          }
+
+          <!-- Account / Auth -->
+          @if (isLoggedIn()) {
+            <div class="hidden lg:block relative">
+              <button
+                type="button"
+                (click)="toggleAccount()"
+                title="My Account"
+                [attr.aria-expanded]="isAccountOpen()"
+                aria-haspopup="menu"
+                aria-label="Open my account menu"
+                class="w-10 h-10 rounded-full border border-gray-100 bg-white text-gray-500 flex items-center justify-center hover:border-green-100 hover:bg-green-50 hover:text-green-600 transition-colors"
+              >
+                <svg
+                  class="w-6 h-6"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="9" />
+                  <circle cx="12" cy="9" r="2.5" />
+                  <path d="M7.5 17c.7-2.2 2.2-3.3 4.5-3.3s3.8 1.1 4.5 3.3" stroke-linecap="round" />
+                </svg>
+              </button>
+
+              @if (isAccountOpen()) {
+                <div
+                  role="menu"
+                  class="absolute right-0 top-full mt-3 w-[344px] overflow-hidden bg-white rounded-2xl border border-gray-100 shadow-[0_12px_35px_rgba(31,41,55,0.16)] z-50"
+                >
+                  <div class="h-[72px] px-6 flex items-center gap-4 border-b border-gray-100">
+                    <div
+                      class="w-11 h-11 rounded-full bg-green-50 text-green-600 flex items-center justify-center"
+                    >
+                      <svg
+                        class="w-7 h-7"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        aria-hidden="true"
+                      >
+                        <circle cx="12" cy="12" r="9" />
+                        <circle cx="12" cy="9" r="2.5" />
+                        <path
+                          d="M7.5 17c.7-2.2 2.2-3.3 4.5-3.3s3.8 1.1 4.5 3.3"
+                          stroke-linecap="round"
+                        />
+                      </svg>
+                    </div>
+                    <p class="text-lg font-bold text-gray-800">
+                      {{ currentUser()?.name || 'My Account' }}
+                    </p>
+                  </div>
+
+                  <div class="py-2">
+                    <a
+                      [routerLink]="['/account']"
+                      [queryParams]="{ tab: 'profile' }"
+                      (click)="closeAccount()"
+                      role="menuitem"
+                      class="h-[58px] px-6 flex items-center gap-4 text-[15px] font-medium text-gray-500 hover:text-green-600 hover:bg-green-50 transition-colors"
+                    >
+                      <svg
+                        class="w-5 h-5"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        aria-hidden="true"
+                      >
+                        <circle cx="12" cy="8" r="4" />
+                        <path d="M5 21v-2a7 7 0 0 1 14 0v2" stroke-linecap="round" />
+                      </svg>
+                      profile
+                    </a>
+
+                    <a
+                      routerLink="/orders"
+                      (click)="closeAccount()"
+                      role="menuitem"
+                      class="h-[58px] px-6 flex items-center gap-4 text-[15px] font-medium text-gray-500 hover:text-green-600 hover:bg-green-50 transition-colors"
+                    >
+                      <svg
+                        class="w-5 h-5"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        aria-hidden="true"
+                      >
+                        <path d="M4 7l8-4 8 4-8 4-8-4Z" />
+                        <path d="M4 7v10l8 4 8-4V7M12 11v10" stroke-linejoin="round" />
+                      </svg>
+                      My Orders
+                    </a>
+
+                    <a
+                      routerLink="/wishlist"
+                      (click)="closeAccount()"
+                      role="menuitem"
+                      class="h-[58px] px-6 flex items-center gap-4 text-[15px] font-medium text-gray-500 hover:text-green-600 hover:bg-green-50 transition-colors"
+                    >
+                      <svg
+                        class="w-5 h-5"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M20.4 5.7c-1.8-1.8-4.7-1.8-6.5 0L12 7.6l-1.9-1.9a4.6 4.6 0 0 0-6.5 6.5L12 20.5l8.4-8.3a4.6 4.6 0 0 0 0-6.5Z"
+                          stroke-linejoin="round"
+                        />
+                      </svg>
+                      My Wishlist
+                    </a>
+
+                    <a
+                      [routerLink]="['/account']"
+                      [queryParams]="{ tab: 'addresses' }"
+                      (click)="closeAccount()"
+                      role="menuitem"
+                      class="h-[58px] px-6 flex items-center gap-4 text-[15px] font-medium text-gray-500 hover:text-green-600 hover:bg-green-50 transition-colors"
+                    >
+                      <svg
+                        class="w-5 h-5"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        aria-hidden="true"
+                      >
+                        <rect x="3" y="3" width="18" height="18" rx="2" />
+                        <path d="M8 3v18M11 8h7M11 12h7M11 16h4" stroke-linecap="round" />
+                      </svg>
+                      Addresses
+                    </a>
+
+                    <a
+                      [routerLink]="['/account']"
+                      [queryParams]="{ tab: 'settings' }"
+                      (click)="closeAccount()"
+                      role="menuitem"
+                      class="h-[58px] px-6 flex items-center gap-4 text-[15px] font-medium text-gray-500 hover:text-green-600 hover:bg-green-50 transition-colors"
+                    >
+                      <svg
+                        class="w-5 h-5"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        aria-hidden="true"
+                      >
+                        <circle cx="12" cy="12" r="3" />
+                        <path
+                          d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.8 1.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2H12.2V20a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L7.4 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 6.2 14h-.2v-2.6h.2a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1L9.2 6.6l.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.6v-.2H15v.2a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1 1.8 1.8-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2V14H21a1.7 1.7 0 0 0-1.6 1Z"
+                          stroke-linejoin="round"
+                        />
+                      </svg>
+                      Settings
+                    </a>
+                  </div>
+
+                  <div class="border-t border-gray-100 py-2">
+                    <button
+                      type="button"
+                      (click)="logout()"
+                      role="menuitem"
+                      class="h-[58px] w-full px-6 flex items-center gap-4 text-[15px] font-medium text-red-500 hover:bg-red-50 transition-colors text-left"
+                    >
+                      <svg
+                        class="w-5 h-5"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M10 5H5v14h5M14 8l4 4-4 4M18 12H9"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
+                      </svg>
+                      Sign Out
+                    </button>
+                  </div>
+                </div>
+              }
+            </div>
+          } @else {
+            <div class="hidden lg:flex items-center gap-2 ml-1">
+              <a
+                routerLink="/register"
+                class="px-4 py-2.5 rounded-full border border-gray-200 text-sm font-semibold text-gray-700 hover:border-green-600 hover:text-green-600 transition-colors"
+              >
+                Register
+              </a>
+
+              <a
+                routerLink="/login"
+                class="px-5 py-2.5 rounded-full bg-green-600 text-sm font-semibold text-white hover:bg-green-700 transition-colors shadow-sm inline-flex items-center gap-2"
+              >
+                <svg
+                  class="w-4 h-4"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M5 20a7 7 0 0 1 14 0" stroke-linecap="round" />
+                </svg>
+                <span>Sign In</span>
+              </a>
+            </div>
+          }
+
+          <!-- Mobile Menu Button -->
+          <button
+            type="button"
+            (click)="toggleMenu()"
+            class="lg:hidden ml-1 w-10 h-10 rounded-full bg-green-600 hover:bg-green-700 text-white flex items-center justify-center transition-colors"
+            [attr.aria-expanded]="isMenuOpen()"
+            aria-label="Toggle menu"
+          >
+            @if (isMenuOpen()) {
+              <svg class="w-5 h-5" viewBox="0 0 384 512" fill="currentColor" aria-hidden="true">
+                <path
+                  d="M55.1 73.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L147.2 256 9.9 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192.5 301.3 329.9 438.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L237.8 256 375.1 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192.5 210.7 55.1 73.4z"
+                />
+              </svg>
+            } @else {
+              <svg class="w-5 h-5" viewBox="0 0 448 512" fill="currentColor" aria-hidden="true">
+                <path
+                  d="M0 96C0 78.3 14.3 64 32 64l384 0c17.7 0 32 14.3 32 32s-14.3 32-32 32L32 128C14.3 128 0 113.7 0 96zm0 160c0-17.7 14.3-32 32-32l384 0c17.7 0 32 14.3 32 32s-14.3 32-32 32L32 288c-17.7 0-32-14.3-32-32zm448 160c0 17.7-14.3 32-32 32L32 448c-17.7 0-32-14.3-32-32s14.3-32 32-32l384 0c17.7 0 32 14.3 32 32z"
+                />
+              </svg>
+            }
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Menu -->
+  @if (isMenuOpen()) {
+    <div class="border-t border-gray-100 bg-white px-4 py-5 lg:hidden">
+      <form class="mb-5" (ngSubmit)="onSearch($event)">
+        <div class="relative">
+          <input
+            type="text"
+            [formControl]="searchControl"
+            (keydown.enter)="onSearch($event)"
+            placeholder="Search for products..."
+            class="w-full px-4 py-3 pr-20 rounded-full border border-gray-200 bg-gray-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-green-500/20 focus:border-green-500 text-sm"
+          />
+
+          @if (searchControl.value) {
+            <button
+              type="button"
+              (click)="clearSearch()"
+              aria-label="Clear search"
+              class="absolute right-11 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 text-xs px-1.5"
+            >
+              ✕
+            </button>
+          }
+
+          <button
+            type="submit"
+            (click)="onSearch($event)"
+            class="absolute right-1.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-green-600 text-white flex items-center justify-center cursor-pointer"
+            aria-label="Search"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 512 512" fill="currentColor" aria-hidden="true">
+              <path
+                d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376C296.3 401.1 253.9 416 208 416 93.1 416 0 322.9 0 208S93.1 0 208 0 416 93.1 416 208zM208 352a144 144 0 1 0 0-288 144 144 0 0 0 0 288z"
+              />
+            </svg>
+          </button>
+        </div>
+      </form>
+
+      <div class="flex flex-col gap-5 text-sm font-medium text-gray-600">
+        <a routerLink="/home" (click)="closeMenu()" class="hover:text-green-600 transition-colors"
+          >Home</a
+        >
+
+        <a
+          routerLink="/products"
+          (click)="closeMenu()"
+          class="hover:text-green-600 transition-colors"
+          >Shop</a
+        >
+
+        <!-- Mobile Categories -->
+        <div class="flex flex-col gap-3">
+          <a
+            routerLink="/categories"
+            (click)="closeMenu()"
+            class="hover:text-green-600 transition-colors"
+            >All Categories</a
+          >
+
+          @for (category of categories(); track category._id) {
+            <a
+              [routerLink]="['/products']"
+              [queryParams]="{ category: category._id }"
+              (click)="closeMenu()"
+              class="pl-4 text-gray-500 hover:text-green-600 transition-colors"
+            >
+              {{ category.name }}
+            </a>
+          }
+        </div>
+
+        <a routerLink="/brands" (click)="closeMenu()" class="hover:text-green-600 transition-colors"
+          >Brands</a
+        >
+
+        @if (isLoggedIn()) {
+          <a
+            routerLink="/orders"
+            (click)="closeMenu()"
+            class="hover:text-green-600 transition-colors"
+            >My Orders</a
+          >
+        }
+
+        <hr class="border-gray-100" />
+
+        @if (isLoggedIn()) {
+          <a
+            routerLink="/wishlist"
+            (click)="closeMenu()"
+            class="hover:text-green-600 transition-colors flex items-center justify-between"
+          >
+            Wishlist
+            @if (wishlistService.wishlistCount() > 0) {
+              <span
+                class="min-w-[20px] h-5 px-1 rounded-full bg-red-500 text-white text-xs flex items-center justify-center"
+              >
+                {{ wishlistService.wishlistCount() }}
+              </span>
+            }
+          </a>
+
+          <a
+            routerLink="/cart"
+            (click)="closeMenu()"
+            class="hover:text-green-600 transition-colors flex items-center justify-between"
+          >
+            Cart
+            @if (cartService.cartCount() > 0) {
+              <span
+                class="min-w-[20px] h-5 px-1 rounded-full bg-red-500 text-white text-xs flex items-center justify-center"
+              >
+                {{ cartService.cartCount() }}
+              </span>
+            }
+          </a>
+        }
+
+        <a
+          routerLink="/contact"
+          (click)="closeMenu()"
+          class="hover:text-green-600 transition-colors"
+          >Contact Us</a
+        >
+
+        @if (isLoggedIn()) {
+          <a
+            routerLink="/account"
+            (click)="closeMenu()"
+            class="hover:text-green-600 transition-colors"
+          >
+            My Account
+          </a>
+
+          <a
+            routerLink="/change-password"
+            (click)="closeMenu()"
+            class="hover:text-green-600 transition-colors"
+          >
+            Change Password
+          </a>
+
+          <button
+            type="button"
+            (click)="logout()"
+            class="text-left text-red-500 hover:text-red-600 transition-colors"
+          >
+            Sign Out
+          </button>
+        } @else {
+          <div class="flex items-center gap-3 pt-1">
+            <a
+              routerLink="/register"
+              (click)="closeMenu()"
+              class="flex-1 text-center py-2.5 rounded-full border border-gray-200 font-semibold text-gray-700 hover:border-green-600 hover:text-green-600 transition-colors"
+            >
+              Register
+            </a>
+
+            <a
+              routerLink="/login"
+              (click)="closeMenu()"
+              class="flex-1 text-center py-2.5 rounded-full bg-green-600 font-semibold text-white hover:bg-green-700 transition-colors"
+            >
+              Sign In
+            </a>
+          </div>
+        }
+      </div>
+    </div>
+  }
+</header>

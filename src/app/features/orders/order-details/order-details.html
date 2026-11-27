@@ -1,0 +1,253 @@
+
+<div class="mx-auto max-w-7xl px-4 py-10">
+
+  <!-- Breadcrumb -->
+  <div class="mb-8 flex flex-wrap items-center gap-2 text-sm text-gray-500">
+    <a routerLink="/home" class="transition hover:text-green-600">Home</a>
+    <span>/</span>
+    <a routerLink="/orders" class="transition hover:text-green-600">My Orders</a>
+    <span>/</span>
+    <span class="font-medium text-gray-800">Order Details</span>
+  </div>
+
+  <!-- Loading -->
+  @if (isLoading()) {
+    <div class="flex min-h-[50vh] items-center justify-center">
+      <div class="text-center">
+        <div class="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-4 border-gray-200 border-t-green-600"></div>
+        <p class="text-gray-500">Loading order details...</p>
+      </div>
+    </div>
+  }
+
+  <!-- Error -->
+  @else if (errorMessage()) {
+    <div class="flex min-h-[50vh] items-center justify-center px-4">
+      <div class="max-w-sm text-center">
+        <div class="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-2xl bg-red-50">
+          <svg class="h-9 w-9 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 9v4m0 4h.01M10.3 3.86 1.82 18a2 2 0 0 1 1.72 3h16.92a2 2 0 0 0 1.72-3L13.7 3.86a2 2 0 0 0-3.4 0Z"/>
+          </svg>
+        </div>
+
+        <h2 class="mb-2 text-2xl font-bold text-gray-900">
+          Order Not Found
+        </h2>
+
+        <p class="mb-6 text-sm text-gray-500">
+          {{ errorMessage() }}
+        </p>
+
+        <a
+          routerLink="/orders"
+          class="inline-flex items-center justify-center rounded-xl bg-green-600 px-7 py-3 font-semibold text-white transition hover:bg-green-700"
+        >
+          Back to My Orders
+        </a>
+      </div>
+    </div>
+  }
+
+  <!-- Order Details -->
+  @else if (order(); as currentOrder) {
+
+    <!-- Header -->
+    <div class="mb-8 flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
+      <div>
+        <h1 class="text-3xl font-bold text-gray-800">
+          Order Details
+        </h1>
+
+        <p class="mt-2 text-gray-500">
+          Order #{{ currentOrder._id.slice(-6).toUpperCase() }}
+        </p>
+      </div>
+
+      <a
+        routerLink="/orders"
+        class="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 px-5 py-3 font-semibold text-gray-700 transition hover:border-green-600 hover:text-green-600"
+      >
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+        </svg>
+        Back to Orders
+      </a>
+    </div>
+
+    <!-- Order Summary -->
+    <div class="mb-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+
+      <div class="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
+        <p class="mb-2 text-sm text-gray-500">Order Date</p>
+        <p class="font-bold text-gray-800">
+          {{ currentOrder.createdAt | date:'mediumDate' }}
+        </p>
+      </div>
+
+      <div class="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
+        <p class="mb-2 text-sm text-gray-500">Total Items</p>
+        <p class="font-bold text-gray-800">
+          {{ getItemsCount(currentOrder) }} Items
+        </p>
+      </div>
+
+      <div class="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
+        <p class="mb-2 text-sm text-gray-500">Payment Method</p>
+        <p class="font-bold text-gray-800">
+          {{ getPaymentMethod(currentOrder.paymentMethodType) }}
+        </p>
+      </div>
+
+      <div class="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
+        <p class="mb-2 text-sm text-gray-500">Order Status</p>
+        <span
+          class="inline-flex rounded-full px-3 py-1.5 text-xs font-semibold"
+          [class]="getOrderStatusClass(currentOrder)"
+        >
+          {{ getOrderStatus(currentOrder) }}
+        </span>
+      </div>
+
+    </div>
+
+    <div class="grid grid-cols-1 gap-8 lg:grid-cols-3">
+
+      <!-- Products -->
+      <div class="space-y-6 lg:col-span-2">
+
+        <div class="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+
+          <div class="border-b border-gray-100 px-6 py-5">
+            <h2 class="text-lg font-bold text-gray-800">
+              Ordered Products
+            </h2>
+          </div>
+
+          <div class="divide-y divide-gray-100">
+
+            @for (item of currentOrder.cartItems; track item._id || item.product._id) {
+              <div class="flex flex-col gap-4 p-6 sm:flex-row sm:items-center">
+
+                <div class="h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-gray-50">
+                  <img
+                    [src]="item.product.imageCover"
+                    [alt]="item.product.title"
+                    class="h-full w-full object-contain p-2"
+                  />
+                </div>
+
+                <div class="min-w-0 flex-1">
+                  <h3 class="font-bold text-gray-800">
+                    {{ item.product.title }}
+                  </h3>
+
+                  <p class="mt-2 text-sm text-gray-500">
+                    Quantity: {{ item.count }}
+                  </p>
+
+                  <p class="mt-1 text-sm text-gray-500">
+                    Price: {{ item.price | currency:'EGP ' }}
+                  </p>
+                </div>
+
+                <div class="font-bold text-green-600">
+                  {{ item.price * item.count | currency:'EGP ' }}
+                </div>
+
+              </div>
+            }
+
+          </div>
+        </div>
+
+        <!-- Shipping Address -->
+        <div class="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
+
+          <div class="mb-5 flex items-center gap-3">
+            <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-green-50 text-green-600">
+              <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 21s8-4.5 8-11a8 8 0 1 0-16 0c0 6.5 8 11 8 11Z"/>
+                <circle cx="12" cy="10" r="2.5" stroke-width="1.8"/>
+              </svg>
+            </div>
+
+            <h2 class="text-lg font-bold text-gray-800">
+              Shipping Address
+            </h2>
+          </div>
+
+          <div class="space-y-3 text-sm text-gray-600">
+            <p>
+              <span class="font-semibold text-gray-800">Address:</span>
+              {{ currentOrder.shippingAddress.details }}
+            </p>
+
+            <p>
+              <span class="font-semibold text-gray-800">City:</span>
+              {{ currentOrder.shippingAddress.city }}
+            </p>
+
+            <p>
+              <span class="font-semibold text-gray-800">Phone:</span>
+              {{ currentOrder.shippingAddress.phone }}
+            </p>
+
+            @if (currentOrder.shippingAddress.postalCode) {
+              <p>
+                <span class="font-semibold text-gray-800">Postal Code:</span>
+                {{ currentOrder.shippingAddress.postalCode }}
+              </p>
+            }
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Order Total -->
+      <div>
+        <div class="sticky top-24 rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
+
+          <h2 class="mb-6 text-lg font-bold text-gray-800">
+            Order Summary
+          </h2>
+
+          <div class="mb-4 flex items-center justify-between text-sm text-gray-600">
+            <span>Total Items</span>
+            <span class="font-semibold text-gray-800">
+              {{ getItemsCount(currentOrder) }}
+            </span>
+          </div>
+
+          <div class="mb-4 flex items-center justify-between text-sm text-gray-600">
+            <span>Payment Method</span>
+            <span class="font-semibold text-gray-800">
+              {{ currentOrder.paymentMethodType === 'cash' ? 'Cash' : 'Online' }}
+            </span>
+          </div>
+
+          <div class="my-5 border-t border-dashed border-gray-200"></div>
+
+          <div class="flex items-center justify-between gap-3">
+            <span class="font-bold text-gray-800">Total</span>
+            <span class="text-xl font-bold text-green-600">
+              {{ currentOrder.totalOrderPrice | currency:'EGP ' }}
+            </span>
+          </div>
+
+          <div class="mt-6 rounded-xl bg-green-50 p-4">
+            <p class="text-sm font-semibold text-green-700">
+              Thank you for shopping with FreshCart!
+            </p>
+            <p class="mt-1 text-xs leading-relaxed text-green-600">
+              You can return to your orders page to track your purchases.
+            </p>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  }
+
+</div>

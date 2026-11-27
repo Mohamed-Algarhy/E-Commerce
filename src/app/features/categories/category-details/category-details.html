@@ -1,0 +1,147 @@
+
+<!-- Category Details Hero -->
+<section class="min-h-[324px] bg-[linear-gradient(110deg,#16a34a_0%,#24c985_55%,#2bdca4_100%)] text-white">
+  <div class="relative mx-auto min-h-[324px] max-w-[1536px] px-6 sm:px-10 lg:px-[86px]">
+
+    <!-- Breadcrumb -->
+    <nav class="flex items-center gap-2 pt-[72px] text-sm font-medium text-white/80">
+      <a routerLink="/home" class="transition-colors hover:text-white">
+        Home
+      </a>
+
+      <span class="text-white/60">/</span>
+
+      <a routerLink="/categories" class="transition-colors hover:text-white">
+        Categories
+      </a>
+
+      <span class="text-white/60">/</span>
+
+      <span class="font-medium text-white">
+        {{ categoryName() || 'Category' }}
+      </span>
+    </nav>
+
+    <!-- Hero Content -->
+    <div class="mt-10 flex items-center gap-5 pb-12">
+
+      <!-- Category Image -->
+      <div class="flex h-[88px] w-[88px] shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white/15 shadow-[0_12px_24px_rgba(0,0,0,0.12)] ring-1 ring-white/20">
+
+        @if (categoryImage()) {
+          <img
+            [src]="categoryImage()"
+            [alt]="categoryName()"
+            class="h-full w-full object-contain p-2"
+          />
+        } @else {
+          <svg
+            class="h-10 w-10"
+            viewBox="0 0 512 512"
+            fill="currentColor"
+          >
+            <path d="M232.5 5.2c14.9-6.9 32.1-6.9 47 0l218.6 101c8.5 3.9 13.9 12.4 13.9 21.8s-5.4 17.9-13.9 21.8l-218.6 101c-14.9 6.9-32.1 6.9-47 0L13.9 149.8C5.4 145.8 0 137.3 13.9 106.2L232.5 5.2z"/>
+          </svg>
+        }
+
+      </div>
+
+      <!-- Title -->
+      <div>
+        <h1 class="text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
+          {{ categoryName() || 'Category Products' }}
+        </h1>
+
+        <p class="mt-2 text-base font-medium text-white/90 sm:text-lg">
+          Choose a subcategory to browse products
+        </p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- Products Section -->
+<div class="mx-auto max-w-7xl px-4 py-10">
+
+  <div class="mb-8">
+    <a
+      routerLink="/categories"
+      class="inline-block font-medium text-green-600 hover:underline"
+    >
+      ← Back To Categories
+    </a>
+
+    <h2 class="mt-5 text-2xl font-bold text-gray-800">
+      {{ categoryName() || 'Category Products' }}
+    </h2>
+  </div>
+
+  @if (isLoading()) {
+    <div class="py-20 text-center">
+      <p class="text-lg text-gray-500">Loading products...</p>
+    </div>
+  }
+
+  @else if (errorMessage()) {
+    <div class="rounded-lg bg-red-50 p-5 text-center text-red-600">
+      {{ errorMessage() }}
+    </div>
+  }
+
+  @else {
+    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+
+      @for (product of products(); track product._id) {
+        <div class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition hover:shadow-lg">
+
+          <a [routerLink]="['/products', product._id]">
+            <img
+              [src]="product.imageCover"
+              [alt]="product.title"
+              class="h-56 w-full object-contain p-4"
+            />
+          </a>
+
+          <div class="p-4">
+
+            <p class="mb-2 text-sm text-green-600">
+              {{ product.category.name }}
+            </p>
+
+            <h3 class="mb-2 font-semibold text-gray-800">
+              {{ product.title }}
+            </h3>
+
+            <div class="mb-4 flex items-center justify-between">
+              <span class="font-bold text-gray-900">
+                {{ product.price }} EGP
+              </span>
+
+              <span class="text-sm text-yellow-500">
+                ★ {{ product.ratingsAverage }}
+              </span>
+            </div>
+
+            <a
+              [routerLink]="['/products', product._id]"
+              class="block rounded-lg bg-green-600 px-4 py-2 text-center font-medium text-white transition hover:bg-green-700"
+            >
+              View Details
+            </a>
+
+          </div>
+        </div>
+      }
+
+      @empty {
+        <p class="col-span-full py-10 text-center text-gray-500">
+          No products found in this category.
+        </p>
+      }
+
+    </div>
+  }
+
+</div>

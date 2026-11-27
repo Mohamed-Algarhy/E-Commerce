@@ -1,0 +1,326 @@
+
+<!-- Shop Hero Section -->
+<section class="bg-[#19b950] text-white">
+  <div class="mx-auto max-w-[1600px] px-6 py-9 sm:px-10 sm:py-11">
+    <nav aria-label="Breadcrumb" class="mb-8 flex flex-wrap items-center gap-2 text-sm">
+      <a routerLink="/home" class="font-medium text-white/90 transition hover:text-white">
+        Home
+      </a>
+      <span class="text-white/60">/</span>
+      <span class="font-semibold text-white">
+        {{ category()?.name || 'All Products' }}
+      </span>
+    </nav>
+
+    <div class="flex items-center gap-5">
+      @if (category()) {
+        <div class="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white shadow-lg ring-1 ring-white/20">
+          <img [src]="category()!.image" [alt]="category()!.name" class="h-full w-full object-contain p-1" />
+        </div>
+      } @else {
+        <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white/20 shadow-lg ring-1 ring-white/20">
+          <svg class="h-9 w-9" viewBox="0 0 640 512" fill="currentColor" aria-hidden="true">
+            <path d="M560.3 237.2c10.4 11.8 28.3 14.4 41.8 5.5 14.7-9.8 18.7-29.7 8.9-44.4l-48-72c-2.8-4.2-6.6-7.7-11.1-10.2L351.4 4.7c-19.3-10.7-42.8-10.7-62.2 0L88.8 116c-5.4 3-9.7 7.4-12.6 12.8L27.7 218.7c-12.6 23.4-3.8 52.5 19.6 65.1l33 17.7 0 53.3c0 23 12.4 44.3 32.4 55.7l176 99.7c19.6 11.1 43.5 11.1 63.1 0l176-99.7c20.1-11.4 32.4-32.6 32.4-55.7l0-117.5zm-240-9.8L170.2 144 320.3 60.6 470.4 144 320.3 227.4zm-41.5 50.2l-21.3 46.2-165.8-88.8 25.4-47.2 161.7 89.8z"/>
+          </svg>
+        </div>
+      }
+
+      <div>
+        <h1 class="text-[32px] font-bold leading-tight tracking-tight sm:text-[38px]">
+          {{ category()?.name || 'All Products' }}
+        </h1>
+        <p class="mt-2 text-sm font-medium text-white/90 sm:text-base">
+          @if (category()) {
+            Explore our {{ category()!.name }} collection
+          } @else {
+            Explore our complete product collection
+          }
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Products Section -->
+<main class="overflow-hidden bg-white">
+  <div class="mx-auto max-w-[1600px] px-6 py-9 sm:px-10">
+    <p class="mb-7 text-sm font-medium text-[#6c7793]">
+      Showing {{ products().length }} products
+    </p>
+
+    @if (isLoading()) {
+      <div class="py-20 text-center text-lg text-gray-500">
+        Loading products...
+      </div>
+    } @else if (errorMessage()) {
+      <div class="rounded-xl bg-red-50 p-5 text-center text-red-600" role="alert">
+        {{ errorMessage() }}
+      </div>
+    } @else {
+      <div class="grid grid-cols-1 items-center gap-x-5 gap-y-8 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+        @for (product of products(); track product._id) {
+          <!-- Product Card -->
+          <article
+            class="group/card relative z-0 h-[390px] w-full [perspective:1600px] transition-all duration-700"
+            [class.z-50]="isCardFlipped(product._id)"
+            [class.scale-[1.4]]="isCardFlipped(product._id)"
+          >
+            <!-- Card Inner -->
+            <div
+              class="relative h-full w-full rounded-2xl [transform-style:preserve-3d] transition-transform duration-700 ease-in-out"
+              [class.rotate-y-180]="isCardFlipped(product._id)"
+              [class.shadow-[0_25px_70px_rgba(16,185,129,0.38)]]="isCardFlipped(product._id)"
+            >
+              <!-- FRONT FACE -->
+              <div class="absolute inset-0 flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-[0_3px_12px_rgba(15,23,42,0.05)] [backface-visibility:hidden]">
+                <!-- Product Image -->
+                <div class="relative mx-3 mt-3 h-[215px] shrink-0 overflow-hidden rounded-xl bg-[#f8faf9]">
+                  <a
+                    [routerLink]="['/products', product._id]"
+                    class="block h-full w-full"
+                    [attr.aria-label]="'View ' + product.title"
+                  >
+                    <img
+                      [src]="product.imageCover"
+                      [alt]="product.title"
+                      class="h-full w-full object-contain p-3 transition duration-500 group-hover/card:scale-105"
+                    />
+                  </a>
+
+                  <!-- Floating Actions -->
+                  <div class="absolute right-3 top-3 flex flex-col gap-2">
+                    <!-- Wishlist -->
+                    <button
+                      type="button"
+                      (click)="toggleWishlist(product._id)"
+                      [attr.aria-label]="isInWishlist(product._id) ? 'Remove from wishlist' : 'Add to wishlist'"
+                      title="Wishlist"
+                      class="flex h-10 w-10 translate-x-0 items-center justify-center rounded-xl border border-white/80 bg-white/95 text-gray-600 shadow-md backdrop-blur transition-all duration-300 hover:scale-110 hover:bg-rose-500 hover:text-white [@media(hover:hover)]:translate-x-5 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/card:translate-x-0 [@media(hover:hover)]:group-hover/card:opacity-100"
+                      [class.!bg-rose-500]="isInWishlist(product._id)"
+                      [class.!text-white]="isInWishlist(product._id)"
+                    >
+                      <svg class="h-[19px] w-[19px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/>
+                      </svg>
+                    </button>
+
+                    <!-- Image Preview / Flip -->
+                    <button
+                      type="button"
+                      (click)="toggleCard(product._id)"
+                      title="View large image"
+                      aria-label="View large product image"
+                      class="flex h-10 w-10 translate-x-0 items-center justify-center rounded-xl border border-white/80 bg-white/95 text-gray-600 shadow-md backdrop-blur transition-all duration-300 delay-75 hover:scale-110 hover:bg-emerald-500 hover:text-white [@media(hover:hover)]:translate-x-5 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/card:translate-x-0 [@media(hover:hover)]:group-hover/card:opacity-100"
+                    >
+                      <svg class="h-[19px] w-[19px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="3" width="18" height="18" rx="3"/>
+                        <circle cx="8.5" cy="8.5" r="1.5"/>
+                        <path d="m21 15-5-5L5 21"/>
+                      </svg>
+                    </button>
+
+                    <!-- Product Details -->
+                    <a
+                      [routerLink]="['/products', product._id]"
+                      title="View details"
+                      [attr.aria-label]="'View details for ' + product.title"
+                      class="flex h-10 w-10 translate-x-0 items-center justify-center rounded-xl border border-white/80 bg-white/95 text-gray-600 shadow-md backdrop-blur transition-all duration-300 delay-150 hover:scale-110 hover:bg-sky-500 hover:text-white [@media(hover:hover)]:translate-x-5 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/card:translate-x-0 [@media(hover:hover)]:group-hover/card:opacity-100"
+                    >
+                      <svg class="h-[19px] w-[19px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+                        <circle cx="12" cy="12" r="3"/>
+                      </svg>
+                    </a>
+
+                    <!-- Add To Cart -->
+                    <button
+                      type="button"
+                      (click)="addToCart(product._id)"
+                      title="Add to cart"
+                      [attr.aria-label]="'Add ' + product.title + ' to cart'"
+                      class="flex h-10 w-10 translate-x-0 items-center justify-center rounded-xl border border-white/80 bg-white/95 text-gray-600 shadow-md backdrop-blur transition-all duration-300 delay-200 hover:scale-110 hover:bg-emerald-600 hover:text-white [@media(hover:hover)]:translate-x-5 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/card:translate-x-0 [@media(hover:hover)]:group-hover/card:opacity-100"
+                    >
+                      <svg class="h-[19px] w-[19px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 3h2l2.4 12.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L22 7H6"/>
+                        <circle cx="10" cy="21" r="1"/>
+                        <circle cx="19" cy="21" r="1"/>
+                        <path d="M14 9v5m-2.5-2.5h5"/>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Product Info -->
+                <div class="flex flex-1 flex-col px-4 pb-4 pt-4">
+                  <p class="mb-1.5 text-xs font-medium text-[#65758b]">
+                    {{ product.category.name }}
+                  </p>
+
+                  <a
+                    [routerLink]="['/products', product._id]"
+                    class="line-clamp-2 min-h-[48px] text-[15px] font-semibold leading-6 text-[#1f2937] transition hover:text-emerald-600"
+                  >
+                    {{ product.title }}
+                  </a>
+
+                  <!-- Rating -->
+                  <div class="mt-1 flex items-center gap-2">
+                    <div class="flex items-center gap-0.5">
+                      @for (star of [1, 2, 3, 4, 5]; track star) {
+                        <svg
+                          class="h-4 w-4"
+                          [class.text-amber-400]="star <= product.ratingsAverage"
+                          [class.text-gray-300]="star > product.ratingsAverage"
+                          viewBox="0 0 24 24"
+                          fill="currentColor"
+                          aria-hidden="true"
+                        >
+                          <path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9L12 2.5z"/>
+                        </svg>
+                      }
+                    </div>
+
+                    <span class="text-xs text-[#65758b]">
+                      {{ product.ratingsAverage }}
+                      ({{ product.ratingsQuantity }})
+                    </span>
+                  </div>
+
+                  <!-- Price -->
+                  <div class="mt-auto flex items-center justify-between gap-2 pt-4">
+                    <span class="text-[16px] font-bold text-[#111827]">
+                      {{ product.price }} EGP
+                    </span>
+                    <span class="text-xs font-medium text-emerald-600">
+                      Quick view
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- BACK FACE: 3D PRODUCT SHOWCASE WITH ROTATING SPARK -->
+              <div class="absolute inset-0 overflow-hidden rounded-[28px] p-[4px] shadow-[0_35px_90px_rgba(16,185,129,0.5)] ring-4 ring-emerald-400/30 [backface-visibility:hidden] [transform:rotateY(180deg)]">
+
+                <!-- Rotating Green Spark Border -->
+                <div class="absolute inset-0 rounded-[28px] bg-[conic-gradient(from_0deg,transparent_0deg,transparent_230deg,#10b981_270deg,#a7f3d0_290deg,#ffffff_300deg,#10b981_315deg,transparent_340deg)] animate-[spin_2.8s_linear_infinite]"></div>
+
+                <!-- Inner Card -->
+                <div class="absolute inset-[4px] overflow-hidden rounded-[23px] bg-white">
+
+                  <!-- 3D Background -->
+                  <div class="absolute inset-0 flex items-center justify-center overflow-hidden bg-[radial-gradient(circle_at_center,_#ffffff_0%,_#ecfdf5_55%,_#bbf7d0_100%)] p-3">
+
+                    <!-- Green Light -->
+                    <div class="absolute h-72 w-72 rounded-full bg-emerald-300/40 blur-3xl"></div>
+
+                    <!-- Floating Product Image -->
+                    <img
+                      [src]="product.imageCover"
+                      [alt]="product.title"
+                      class="relative z-10 h-full w-full scale-110 object-contain p-3 drop-shadow-[0_30px_25px_rgba(0,0,0,0.25)] [transform:perspective(900px)_rotateY(-8deg)_rotateX(5deg)_translateZ(35px)] transition-transform duration-700 hover:scale-125"
+                    />
+                  </div>
+
+                  <!-- Product Name -->
+                  <div class="absolute bottom-0 left-0 right-0 z-20 bg-gradient-to-t from-black/50 to-transparent px-5 pb-5 pt-12">
+                    <p class="truncate text-sm font-semibold text-white drop-shadow">
+                      {{ product.title }}
+                    </p>
+                  </div>
+
+                  <!-- Close Button -->
+                  <button
+                    type="button"
+                    (click)="toggleCard(product._id)"
+                    title="Back to product"
+                    aria-label="Return to product card"
+                    class="absolute right-5 top-5 z-30 flex h-12 w-12 items-center justify-center rounded-full border-2 border-emerald-200 bg-white text-gray-800 shadow-xl transition duration-300 hover:rotate-90 hover:border-emerald-500 hover:bg-emerald-500 hover:text-white"
+                  >
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M18 6 6 18M6 6l12 12"/>
+                    </svg>
+                  </button>
+
+                </div>
+              </div>
+            </div>
+          </article>
+        } @empty {
+          <p class="col-span-full py-10 text-center text-gray-500">
+            No products found.
+          </p>
+        }
+      </div>
+    }
+  </div>
+</main>
+
+<!-- Shop Benefits Section -->
+<section class="border-y border-[#dcfce7] bg-[#f0fdf4]">
+  <div class="container mx-auto px-4 py-6">
+    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+
+      <!-- Free Shipping -->
+      <div class="flex items-center gap-3">
+        <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white text-emerald-600 shadow-sm ring-1 ring-emerald-100">
+          <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 6h11v12H3zM14 10h4l3 3v5h-7z"/>
+            <circle cx="7.5" cy="18" r="1.5"/>
+            <circle cx="17.5" cy="18" r="1.5"/>
+            <path d="M3 10h7M3 13h5"/>
+          </svg>
+        </div>
+        <div>
+          <h4 class="text-sm font-semibold text-[#111827]">Free Shipping</h4>
+          <p class="text-xs text-[#6b7280]">On orders over 500 EGP</p>
+        </div>
+      </div>
+
+      <!-- Easy Returns -->
+      <div class="flex items-center gap-3">
+        <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white text-emerald-600 shadow-sm ring-1 ring-emerald-100">
+          <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 11a9 9 0 1 1 2.6 6.4"/>
+            <path d="M3 4v7h7"/>
+            <path d="M12 7v5l3 2"/>
+          </svg>
+        </div>
+        <div>
+          <h4 class="text-sm font-semibold text-[#111827]">Easy Returns</h4>
+          <p class="text-xs text-[#6b7280]">14-day return policy</p>
+        </div>
+      </div>
+
+      <!-- Secure Payment -->
+      <div class="flex items-center gap-3">
+        <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white text-emerald-600 shadow-sm ring-1 ring-emerald-100">
+          <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="10" width="16" height="11" rx="2"/>
+            <path d="M8 10V7a4 4 0 1 1 8 0v3"/>
+            <path d="M12 14v3"/>
+          </svg>
+        </div>
+        <div>
+          <h4 class="text-sm font-semibold text-[#111827]">Secure Payment</h4>
+          <p class="text-xs text-[#6b7280]">100% secure checkout</p>
+        </div>
+      </div>
+
+      <!-- 24/7 Support -->
+      <div class="flex items-center gap-3">
+        <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white text-emerald-600 shadow-sm ring-1 ring-emerald-100">
+          <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 13v-2a8 8 0 0 1 16 0v2"/>
+            <path d="M4 13h3v6H6a2 2 0 0 1-2-2zM20 13h-3v6h1a2 2 0 0 0 2-2z"/>
+            <path d="M17 19a5 5 0 0 1-5 3h-1"/>
+          </svg>
+        </div>
+        <div>
+          <h4 class="text-sm font-semibold text-[#111827]">24/7 Support</h4>
+          <p class="text-xs text-[#6b7280]">Contact us anytime</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>

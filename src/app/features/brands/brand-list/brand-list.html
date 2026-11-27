@@ -1,0 +1,113 @@
+
+<!-- Brands Hero Section -->
+<section class="bg-gradient-to-br from-violet-600 via-violet-500 to-purple-400 text-white">
+  <div class="container mx-auto px-4 py-12 sm:py-16">
+
+    <!-- Breadcrumb -->
+    <nav class="mb-6 flex items-center gap-2 text-sm text-white/70">
+      <a routerLink="/home" class="transition-colors hover:text-white">
+        Home
+      </a>
+
+      <span class="text-white/40">/</span>
+
+      <span class="font-medium text-white">Brands</span>
+    </nav>
+
+    <!-- Hero Content -->
+    <div class="flex items-center gap-5">
+
+      <!-- Icon -->
+      <div class="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/20 shadow-xl ring-1 ring-white/30 backdrop-blur-sm">
+        <svg
+          class="text-3xl"
+          viewBox="0 0 576 512"
+          fill="currentColor"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path d="M401.2 39.1L549.4 189.4c27.7 28.1 27.7 73.1 0 101.2L393 448.9c-9.3 9.4-24.5 9.5-33.9 .2s-9.5-24.5-.2-33.9L515.3 256.8c9.2-9.3 9.2-24.4 0-33.7L367 72.9c-9.3-9.4-9.2-24.6 .2-33.9s24.6-9.2 33.9 .2zM32.1 229.5L32.1 96c0-35.3 28.7-64 64-64l133.5 0c17 0 33.3 6.7 45.3 18.7l144 144c25 25 25 65.5 0 90.5L285.4 418.7c-25 25-65.5 25-90.5 0l-144-144c-12-12-18.7-28.3-18.7-45.3zm144-85.5a32 32 0 1 0 -64 0 32 32 0 1 0 64 0z"/>
+        </svg>
+      </div>
+
+      <!-- Title -->
+      <div>
+        <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">
+          Top Brands
+        </h1>
+
+        <p class="mt-1 text-white/80">
+          Shop from your favorite brands
+        </p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- Brands Grid -->
+<section class="container mx-auto px-4 py-10">
+
+  @if (isLoading()) {
+    <div class="py-20 text-center">
+      <p class="text-lg text-gray-500">Loading brands...</p>
+    </div>
+  }
+
+  @else if (errorMessage()) {
+    <div class="rounded-lg bg-red-50 p-5 text-center text-red-600">
+      {{ errorMessage() }}
+    </div>
+  }
+
+  @else {
+    <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5 md:grid-cols-4 lg:grid-cols-6">
+
+      @for (brand of brands(); track brand._id) {
+        <a
+          [routerLink]="['/brands', brand._id]"
+          class="group rounded-2xl border border-gray-100 bg-white p-4 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-violet-200 hover:shadow-xl sm:p-5"
+        >
+
+          <!-- Brand Image -->
+          <div class="mb-3 flex aspect-square items-center justify-center overflow-hidden rounded-xl bg-gray-50 p-4">
+            <img
+              [src]="brand.image"
+              [alt]="brand.name"
+              class="h-full w-full object-contain transition-transform duration-500 group-hover:scale-110"
+            />
+          </div>
+
+          <!-- Brand Name -->
+          <h3 class="truncate text-center text-sm font-semibold text-gray-900 transition-colors group-hover:text-violet-600">
+            {{ brand.name }}
+          </h3>
+
+          <!-- View Brand -->
+          <div class="mt-1.5 flex justify-center opacity-0 transition-opacity group-hover:opacity-100">
+            <span class="flex items-center gap-1 text-xs text-violet-600">
+              View Products
+
+              <svg
+                class="h-[10px] w-[10px]"
+                viewBox="0 0 512 512"
+                fill="currentColor"
+              >
+                <path d="M502.6 278.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-32.8-45.3 0l-160-160c-12.5-12.5-32.8-12.5-45.3 0s-32.8 32.8 0 45.3L402.7 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l370.7 0-105.4 105.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l160-160z"/>
+              </svg>
+            </span>
+          </div>
+
+        </a>
+      }
+
+      @empty {
+        <div class="col-span-full py-16 text-center text-gray-500">
+          No brands found.
+        </div>
+      }
+
+    </div>
+  }
+
+</section>
