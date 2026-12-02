@@ -15,7 +15,6 @@ import {
 
 @Component({
   selector: 'app-cart',
-  standalone: true,
   imports: [RouterLink, DecimalPipe, ScrollRevealDirective],
   templateUrl: './cart.html',
   styleUrl: './cart.css',

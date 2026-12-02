@@ -224,7 +224,7 @@
             <span class="text-gray-500">Sort by:</span>
             <select
               [value]="sortBy()"
-              (change)="sortBy.set($any($event.target).value)"
+              (change)="onSortChange($event)"
               class="rounded-xl border border-gray-200 bg-white px-3.5 py-2 text-xs font-medium text-gray-700 focus:border-green-500 focus:outline-none"
             >
               <option value="relevance">Relevance</option>

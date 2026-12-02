@@ -13,7 +13,6 @@ type ResetStep = 'email' | 'code' | 'password' | 'done';
 
 @Component({
   selector: 'app-forgot-password',
-  standalone: true,
   imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './forgot-password.html',
   styleUrl: './forgot-password.css',

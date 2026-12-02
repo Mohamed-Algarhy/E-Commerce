@@ -2,11 +2,12 @@
   "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
   "version": 1,
   "cli": {
-    "packageManager": "npm"
+    "packageManager": "npm",
+    "analytics": "9752e0c8-4b93-462d-9a6a-489856b9c3fb"
   },
   "newProjectRoot": "projects",
   "projects": {
-    "freshcart": {
+    "e-commerce": {
       "projectType": "application",
       "schematics": {},
       "root": "",
@@ -68,10 +69,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "freshcart:build:production"
+              "buildTarget": "e-commerce:build:production"
             },
             "development": {
-              "buildTarget": "freshcart:build:development"
+              "buildTarget": "e-commerce:build:development"
             }
           },
           "defaultConfiguration": "development"

@@ -9,7 +9,6 @@ import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-change-password',
-  standalone: true,
   imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './change-password.html',
   styleUrl: './change-password.css',

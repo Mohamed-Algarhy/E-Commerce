@@ -1,5 +1,5 @@
 
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
@@ -15,8 +15,7 @@ import {
 })
 export class BrandService {
   private readonly apiUrl = `${environment.apiUrl}/brands`;
-
-  constructor(private http: HttpClient) {}
+  private readonly http = inject(HttpClient);
 
   getBrands(): Observable<BrandsResponse> {
     return this.http.get<BrandsResponse>(this.apiUrl);

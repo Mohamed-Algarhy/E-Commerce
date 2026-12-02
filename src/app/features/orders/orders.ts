@@ -15,7 +15,6 @@ import { Order } from '../../shared/interfaces/order.interface';
 
 @Component({
   selector: 'app-orders',
-  standalone: true,
   imports: [RouterLink, DatePipe, DecimalPipe, NgClass],
   templateUrl: './orders.html',
   styleUrl: './orders.css',

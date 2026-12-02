@@ -7,7 +7,6 @@ import { Brand } from '../../../shared/interfaces/brand.interface';
 
 @Component({
   selector: 'app-brand-list',
-  standalone: true,
   imports: [RouterLink],
   templateUrl: './brand-list.html',
   styleUrl: './brand-list.css',

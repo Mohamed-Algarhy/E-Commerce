@@ -1,5 +1,6 @@
 import {
   Component,
+  DestroyRef,
   OnInit,
   computed,
   inject,
@@ -8,6 +9,7 @@ import {
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { concatMap, from, last } from 'rxjs';
 
 import { ProductService } from '../../../core/services/product';
@@ -26,7 +28,6 @@ type ProductTab = 'details' | 'reviews' | 'shipping';
 
 @Component({
   selector: 'app-product-details',
-  standalone: true,
   imports: [RouterLink],
   templateUrl: './product-details.html',
   styleUrl: './product-details.css',
@@ -38,6 +39,7 @@ export class ProductDetails implements OnInit {
   private readonly alert = inject(Alert);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
   readonly authService = inject(Auth);
   private readonly platformId = inject(PLATFORM_ID);
 
@@ -94,16 +96,18 @@ export class ProductDetails implements OnInit {
   });
 
   ngOnInit(): void {
-    this.route.paramMap.subscribe((params) => {
-      const id = params.get('id');
+    this.route.paramMap
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((params) => {
+        const id = params.get('id');
 
-      if (id) {
-        this.getProductDetails(id);
-      } else {
-        this.errorMessage.set('Product ID not found.');
-        this.isLoading.set(false);
-      }
-    });
+        if (id) {
+          this.getProductDetails(id);
+        } else {
+          this.errorMessage.set('Product ID not found.');
+          this.isLoading.set(false);
+        }
+      });
   }
 
   getProductDetails(id: string): void {

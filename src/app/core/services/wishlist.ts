@@ -1,5 +1,5 @@
 
-import { Injectable, signal } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 
@@ -19,7 +19,7 @@ export class WishlistService {
   // عدد المنتجات في الـ Wishlist
   readonly wishlistCount = signal(0);
 
-  constructor(private http: HttpClient) {}
+  private readonly http = inject(HttpClient);
 
   // Get Wishlist
   getWishlist(): Observable<WishlistResponse> {
@@ -45,9 +45,7 @@ export class WishlistService {
       this.apiUrl,
       { productId }
     ).pipe(
-      tap((response) => {
-        this.wishlistCount.set(response.data.length);
-      })
+      tap((response) => this.updateWishlistCount(response))
     );
   }
 
@@ -56,9 +54,11 @@ export class WishlistService {
     return this.http.delete<WishlistActionResponse>(
       `${this.apiUrl}/${productId}`
     ).pipe(
-      tap((response) => {
-        this.wishlistCount.set(response.data.length);
-      })
+      tap((response) => this.updateWishlistCount(response))
     );
+  }
+
+  private updateWishlistCount(response: WishlistActionResponse): void {
+    this.wishlistCount.set(response.data.length);
   }
 }

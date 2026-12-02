@@ -20,7 +20,6 @@ import { Order } from '../../../shared/interfaces/order.interface';
 
 @Component({
   selector: 'app-order-details',
-  standalone: true,
   imports: [RouterLink, DatePipe, CurrencyPipe],
   templateUrl: './order-details.html',
 })

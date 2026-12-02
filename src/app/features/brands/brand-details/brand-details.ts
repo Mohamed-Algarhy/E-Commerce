@@ -7,7 +7,6 @@ import { Product } from '../../../shared/interfaces/product.interface';
 
 @Component({
   selector: 'app-brand-details',
-  standalone: true,
   imports: [RouterLink],
   templateUrl: './brand-details.html',
   styleUrl: './brand-details.css',
@@ -44,8 +43,7 @@ export class BrandDetails implements OnInit {
 
           this.brandName.set(brand.name);
 
-          // Get brand logo
-          this.brandImage.set((brand as any).image || '');
+          this.brandImage.set(brand.image || '');
         }
 
         this.isLoading.set(false);

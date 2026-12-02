@@ -15,14 +15,13 @@ import {
 })
 export class OrdersService {
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly http = inject(HttpClient);
 
   private readonly apiUrl = `${environment.apiUrl}/orders`;
 
   private readonly apiRoot = environment.apiUrl.replace(/\/api\/v\d+\/?$/, '');
 
   private readonly checkoutApiUrl = `${this.apiRoot}/api/v1/orders`;
-
-  constructor(private http: HttpClient) {}
 
   getAllOrders(): Observable<OrdersResponse> {
     return this.http.get<OrdersResponse>(this.apiUrl);

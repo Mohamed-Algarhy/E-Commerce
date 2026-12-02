@@ -2,12 +2,14 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   inject,
   signal,
   PLATFORM_ID,
 } from '@angular/core';
 
 import { isPlatformBrowser } from '@angular/common';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import {
   FormBuilder,
@@ -27,7 +29,6 @@ type AccountTab = 'profile' | 'settings' | 'addresses';
 
 @Component({
   selector: 'app-account',
-  standalone: true,
   imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './account.html',
   styleUrl: './account.css',
@@ -41,6 +42,7 @@ export class Account {
   private readonly alert = inject(Alert);
   private readonly addressesService = inject(Addresses);
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly destroyRef = inject(DestroyRef);
 
   private readonly isBrowser = isPlatformBrowser(this.platformId);
 
@@ -84,19 +86,21 @@ export class Account {
       this.loadUserData();
     }
 
-    this.route.queryParamMap.subscribe((params) => {
-      const tab = params.get('tab');
+    this.route.queryParamMap
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((params) => {
+        const tab = params.get('tab');
 
-      if (tab === 'settings' || tab === 'addresses' || tab === 'profile') {
-        this.activeTab.set(tab);
+        if (tab === 'settings' || tab === 'addresses' || tab === 'profile') {
+          this.activeTab.set(tab);
 
-        if (tab === 'addresses' && this.isBrowser) {
-          this.loadAddresses();
+          if (tab === 'addresses' && this.isBrowser) {
+            this.loadAddresses();
+          }
+        } else {
+          this.activeTab.set('profile');
         }
-      } else {
-        this.activeTab.set('profile');
-      }
-    });
+      });
   }
 
   private loadUserData(): void {

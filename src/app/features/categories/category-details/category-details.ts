@@ -7,7 +7,6 @@ import { Product } from '../../../shared/interfaces/product.interface';
 
 @Component({
   selector: 'app-category-details',
-  standalone: true,
   imports: [RouterLink],
   templateUrl: './category-details.html',
   styleUrl: './category-details.css',
@@ -44,11 +43,7 @@ export class CategoryDetails implements OnInit {
 
           this.categoryName.set(category.name);
 
-          const categoryWithImage = category as Product['category'] & {
-            image?: string;
-          };
-
-          this.categoryImage.set(categoryWithImage.image || '');
+          this.categoryImage.set(category.image || '');
         }
 
         this.isLoading.set(false);

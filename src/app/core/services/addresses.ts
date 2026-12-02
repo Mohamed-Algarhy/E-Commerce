@@ -1,5 +1,5 @@
 
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
@@ -17,8 +17,7 @@ import {
 })
 export class Addresses {
   private readonly apiUrl = `${environment.apiUrl}/addresses`;
-
-  constructor(private http: HttpClient) {}
+  private readonly http = inject(HttpClient);
 
   getAddresses(): Observable<AddressesResponse> {
     return this.http.get<AddressesResponse>(this.apiUrl);

@@ -1,12 +1,14 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   OnInit,
   inject,
   signal,
 } from '@angular/core';
 
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, of, switchMap } from 'rxjs';
 
 import { CartService } from '../../../core/services/cart';
@@ -20,7 +22,6 @@ import { Product } from '../../../shared/interfaces/product.interface';
 
 @Component({
   selector: 'app-product-list',
-  standalone: true,
   imports: [RouterLink],
   templateUrl: './product-list.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -33,6 +34,7 @@ export class ProductList implements OnInit {
   private readonly authService = inject(Auth);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
 
   products = signal<Product[]>([]);
   category = signal<Category | null>(null);
@@ -70,6 +72,7 @@ export class ProductList implements OnInit {
             }),
           );
         }),
+        takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((response) => {
         this.products.set(response?.data ?? []);
@@ -87,6 +90,7 @@ export class ProductList implements OnInit {
                   console.error('Failed to load category:', error);
                   return of(null);
                 }),
+                takeUntilDestroyed(this.destroyRef),
               )
             : of(null);
         }),

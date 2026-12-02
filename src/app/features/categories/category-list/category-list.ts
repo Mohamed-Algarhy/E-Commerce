@@ -7,7 +7,6 @@ import { Category } from '../../../shared/interfaces/category.interface';
 
 @Component({
   selector: 'app-category-list',
-  standalone: true,
   imports: [RouterLink],
   templateUrl: './category-list.html',
   styleUrl: './category-list.css',

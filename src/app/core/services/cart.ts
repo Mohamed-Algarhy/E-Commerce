@@ -1,5 +1,5 @@
 
-import { Injectable, signal } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 
@@ -15,14 +15,12 @@ export class CartService {
   // عدد المنتجات في السلة
   readonly cartCount = signal(0);
 
-  constructor(private http: HttpClient) {}
+  private readonly http = inject(HttpClient);
 
   // Get Cart
   getCart(): Observable<CartResponse> {
     return this.http.get<CartResponse>(this.apiUrl).pipe(
-      tap((response) => {
-        this.cartCount.set(response.numOfCartItems ?? 0);
-      })
+      tap((response) => this.updateCartCount(response))
     );
   }
 
@@ -41,9 +39,7 @@ export class CartService {
       this.apiUrl,
       { productId }
     ).pipe(
-      tap((response) => {
-        this.cartCount.set(response.numOfCartItems ?? 0);
-      })
+      tap((response) => this.updateCartCount(response))
     );
   }
 
@@ -56,9 +52,7 @@ export class CartService {
       `${this.apiUrl}/${productId}`,
       { count }
     ).pipe(
-      tap((response) => {
-        this.cartCount.set(response.numOfCartItems ?? 0);
-      })
+      tap((response) => this.updateCartCount(response))
     );
   }
 
@@ -67,9 +61,11 @@ export class CartService {
     return this.http.delete<CartResponse>(
       `${this.apiUrl}/${productId}`
     ).pipe(
-      tap((response) => {
-        this.cartCount.set(response.numOfCartItems ?? 0);
-      })
+      tap((response) => this.updateCartCount(response))
     );
+  }
+
+  private updateCartCount(response: CartResponse): void {
+    this.cartCount.set(response.numOfCartItems ?? 0);
   }
 }

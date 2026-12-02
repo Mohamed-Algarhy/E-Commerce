@@ -10,9 +10,18 @@ import { Alert } from '../../core/services/alert';
 
 import { CartProduct } from '../../shared/interfaces/cart.interface';
 
+interface CheckoutSessionResponse {
+  session?: { url?: string };
+  sessionUrl?: string;
+  url?: string;
+  data?: {
+    session?: { url?: string };
+    url?: string;
+  };
+}
+
 @Component({
   selector: 'app-checkout',
-  standalone: true,
   imports: [RouterLink, ReactiveFormsModule, DecimalPipe],
   templateUrl: './checkout.html',
   styleUrl: './checkout.css',
@@ -148,7 +157,7 @@ export class Checkout implements OnInit {
       this.ordersService
         .createCheckoutSession(this.cartId(), shippingAddress)
         .subscribe({
-          next: (response: any) => {
+          next: (response: CheckoutSessionResponse) => {
             this.isSubmitting.set(false);
 
             const checkoutUrl =

@@ -28,7 +28,6 @@ import { Category } from '../../interfaces/category.interface';
 
 @Component({
   selector: 'app-navbar',
-  standalone: true,
   imports: [RouterLink, RouterLinkActive, ReactiveFormsModule],
   templateUrl: './navbar.html',
   styleUrl: './navbar.css',

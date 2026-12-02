@@ -1,5 +1,4 @@
 import {
-  AfterViewInit,
   Component,
   ElementRef,
   OnDestroy,
@@ -29,11 +28,10 @@ import { ScrollRevealDirective } from '../../shared/directives/scroll-reveal.dir
 
 @Component({
   selector: 'app-home',
-  standalone: true,
   imports: [RouterLink, ScrollRevealDirective],
   templateUrl: './home.html',
 })
-export class Home implements OnInit, AfterViewInit, OnDestroy {
+export class Home implements OnInit, OnDestroy {
   private productService = inject(ProductService);
   private cartService = inject(CartService);
   private wishlistService = inject(WishlistService);
@@ -151,9 +149,7 @@ export class Home implements OnInit, AfterViewInit, OnDestroy {
     const currentProducts = this.comparedProducts();
 
     if (currentProducts.includes(productId)) {
-      this.comparedProducts.set(
-        currentProducts.filter((id) => id !== productId),
-      );
+      this.comparedProducts.set(currentProducts.filter((id) => id !== productId));
 
       this.actionMessage.set('Product removed from comparison.');
       return;
@@ -168,16 +164,12 @@ export class Home implements OnInit, AfterViewInit, OnDestroy {
   }
 
   toggleCard(productId: string): void {
-    this.flippedProductId.update((currentId) =>
-      currentId === productId ? null : productId,
-    );
+    this.flippedProductId.update((currentId) => (currentId === productId ? null : productId));
   }
 
   isCardFlipped(productId: string): boolean {
     return this.flippedProductId() === productId;
   }
-
-  ngAfterViewInit(): void {}
 
   private initSwiper(): void {
     this.swiper = new Swiper(this.homeSwiper.nativeElement, {
@@ -194,10 +186,11 @@ export class Home implements OnInit, AfterViewInit, OnDestroy {
       pagination: {
         el: this.pagination.nativeElement,
         clickable: true,
-        bulletClass:
-          'swiper-pagination-bullet !h-2.5 !w-2.5 !bg-white !opacity-50 !transition-all !duration-300',
-        bulletActiveClass:
-          'swiper-pagination-bullet-active !w-8 !rounded-full !opacity-100',
+        renderBullet: (index: number, className: string) => {
+          return `<span class="${className}">${String(index + 1).padStart(2, '0')}</span>`;
+        },
+        bulletClass: 'swiper-pagination-bullet',
+        bulletActiveClass: 'swiper-pagination-bullet-active',
       },
     });
   }

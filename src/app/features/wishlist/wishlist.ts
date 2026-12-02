@@ -12,7 +12,6 @@ import { WishlistResponse } from '../../shared/interfaces/wishlist.interface';
 
 @Component({
   selector: 'app-wishlist',
-  standalone: true,
   imports: [RouterLink, DecimalPipe, ScrollRevealDirective],
   templateUrl: './wishlist.html',
   styleUrl: './wishlist.css',

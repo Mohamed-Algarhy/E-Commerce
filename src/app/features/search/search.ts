@@ -1,8 +1,17 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  computed,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
+import { Auth } from '../../core/services/auth';
 import { ProductService } from '../../core/services/product';
 import { CategoryService } from '../../core/services/category';
 import { BrandService } from '../../core/services/brand';
@@ -17,13 +26,13 @@ type SortOption = 'relevance' | 'price-asc' | 'price-desc' | 'rating-desc';
 
 @Component({
   selector: 'app-search',
-  standalone: true,
   imports: [CommonModule, RouterLink, ReactiveFormsModule],
   templateUrl: './search.html',
 })
 export class Search implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly authService = inject(Auth);
   private readonly productService = inject(ProductService);
   private readonly categoryService = inject(CategoryService);
   private readonly brandService = inject(BrandService);
@@ -33,6 +42,7 @@ export class Search implements OnInit {
   products = signal<Product[]>([]);
   categories = signal<Category[]>([]);
   brands = signal<Brand[]>([]);
+  wishlistIds = signal<string[]>([]);
 
   isLoading = signal<boolean>(true);
   errorMessage = signal<string | null>(null);
@@ -50,10 +60,20 @@ export class Search implements OnInit {
   viewMode = signal<'grid' | 'list'>('grid');
 
   constructor() {
-    this.route.queryParamMap.subscribe((params) => {
-      const q = (params.get('q') ?? params.get('search') ?? '').trim();
-      this.searchQuery.set(q);
-      this.searchInputControl.setValue(q, { emitEvent: false });
+    this.route.queryParamMap
+      .pipe(takeUntilDestroyed())
+      .subscribe((params) => {
+        const q = (params.get('q') ?? params.get('search') ?? '').trim();
+        this.searchQuery.set(q);
+        this.searchInputControl.setValue(q, { emitEvent: false });
+      });
+
+    effect(() => {
+      if (this.authService.isLoggedIn()) {
+        this.loadWishlist();
+      } else {
+        this.wishlistIds.set([]);
+      }
     });
   }
 
@@ -87,6 +107,15 @@ export class Search implements OnInit {
     });
   }
 
+  private loadWishlist(): void {
+    this.wishlistService.getWishlist().subscribe({
+      next: (response) => {
+        this.wishlistIds.set(response.data.map((product) => product._id));
+      },
+      error: () => this.wishlistIds.set([]),
+    });
+  }
+
   onSearchSubmit(): void {
     const trimmed = this.searchInputControl.value.trim();
     this.searchQuery.set(trimmed);
@@ -101,6 +130,19 @@ export class Search implements OnInit {
   onSearchInputChange(): void {
     const trimmed = this.searchInputControl.value.trim();
     this.searchQuery.set(trimmed);
+  }
+
+  onSortChange(event: Event): void {
+    const value = (event.target as HTMLSelectElement).value;
+
+    if (
+      value === 'relevance' ||
+      value === 'price-asc' ||
+      value === 'price-desc' ||
+      value === 'rating-desc'
+    ) {
+      this.sortBy.set(value);
+    }
   }
 
   toggleCategory(categoryId: string): void {
@@ -255,21 +297,30 @@ export class Search implements OnInit {
   }
 
   toggleWishlist(productId: string): void {
-    if (this.isInWishlist(productId)) {
-      this.wishlistService.removeFromWishlist(productId).subscribe({
-        next: () => this.wishlistService.loadWishlistCount(),
-        error: (err) => console.error('Failed to remove from wishlist:', err),
-      });
-    } else {
-      this.wishlistService.addToWishlist(productId).subscribe({
-        next: () => this.wishlistService.loadWishlistCount(),
-        error: (err) => console.error('Failed to add to wishlist:', err),
-      });
-    }
+    const remove = this.isInWishlist(productId);
+    const request = remove
+      ? this.wishlistService.removeFromWishlist(productId)
+      : this.wishlistService.addToWishlist(productId);
+
+    request.subscribe({
+      next: () => {
+        this.wishlistIds.update((ids) =>
+          remove
+            ? ids.filter((id) => id !== productId)
+            : [...ids, productId],
+        );
+        this.wishlistService.loadWishlistCount();
+      },
+      error: (error) => {
+        console.error(
+          `Failed to ${remove ? 'remove from' : 'add to'} wishlist:`,
+          error,
+        );
+      },
+    });
   }
 
   isInWishlist(productId: string): boolean {
-    const wishIds = (this.wishlistService as unknown as { wishlistIds?: () => string[] }).wishlistIds;
-    return wishIds ? wishIds().includes(productId) : false;
+    return this.wishlistIds().includes(productId);
   }
 }

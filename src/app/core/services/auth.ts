@@ -37,7 +37,9 @@ export class Auth {
 
   readonly currentUser = signal<AuthUser | null>(null);
 
-  constructor(private http: HttpClient) {
+  private readonly http = inject(HttpClient);
+
+  constructor() {
     afterNextRender(() => {
       this.restoreSession();
     });
@@ -95,7 +97,7 @@ export class Auth {
           ...(this.currentUser() ?? {}),
           ...data,
           ...(response.user ?? {}),
-        } as AuthUser;
+        };
 
         if (this.isBrowser) {
           localStorage.setItem(

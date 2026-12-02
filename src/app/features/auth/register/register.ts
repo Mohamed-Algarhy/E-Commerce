@@ -5,13 +5,13 @@ import {
   Validators,
 } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { Auth } from '../../../core/services/auth';
 import { Alert } from '../../../core/services/alert';
 
 @Component({
   selector: 'app-register',
-  standalone: true,
   imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './register.html',
   styleUrl: './register.css',
@@ -89,18 +89,22 @@ export class Register {
   });
 
   constructor() {
-    this.registerForm.controls.password.valueChanges.subscribe((value) => {
-      this.passwordValue.set(value || '');
-      if (this.passwordMismatch()) {
-        this.passwordMismatch.set(false);
-      }
-    });
+    this.registerForm.controls.password.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe((value) => {
+        this.passwordValue.set(value || '');
+        if (this.passwordMismatch()) {
+          this.passwordMismatch.set(false);
+        }
+      });
 
-    this.registerForm.controls.rePassword.valueChanges.subscribe(() => {
-      if (this.passwordMismatch()) {
-        this.passwordMismatch.set(false);
-      }
-    });
+    this.registerForm.controls.rePassword.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => {
+        if (this.passwordMismatch()) {
+          this.passwordMismatch.set(false);
+        }
+      });
   }
 
   onSubmit(): void {
